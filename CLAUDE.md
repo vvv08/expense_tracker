@@ -60,5 +60,5 @@ Next.js (App Router) · TypeScript (strict) · Supabase (PostgreSQL database, Au
 - No Docker, no local Supabase stack, CLI not linked. Migrations deploy through Supabase's GitHub integration: merging to `main` applies new files in `supabase/migrations/` to the hosted project. Never change the schema in the dashboard.
 - Profiles, requests and notifications are readable only by their owners. Other users' usernames come only from `security definer` RPCs in the migration, which never return email or phone. Writes go through those RPCs too.
 - Inactivity logout: `src/proxy.ts` signs out when the 6 h `last_active` cookie is gone; `IdleLogout` handles open tabs.
-- e2e tests run against the hosted Supabase project and create `e2e-…@example.com` accounts.
+- e2e tests run against the hosted Supabase project and create `e2e-…@example.com` accounts Supabase allows ~30 sign-ups per 5 min per IP: run specs in batches. Next keeps visited pages hidden in the DOM (Activity): in e2e use roles or `visibleText()`, not bare `getByText`.
 - shadcn/ui uses the `base-nova` style (Base UI primitives) and the `cn` package for class merging (`@/lib/utils`).
