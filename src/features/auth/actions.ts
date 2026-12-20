@@ -14,6 +14,15 @@ import {
   type SignUpInput,
 } from "./schemas";
 
+const TOO_MANY_ATTEMPTS =
+  "Too many attempts. Please wait a few minutes and try again.";
+
+function isRateLimited(code: string | undefined) {
+  return (
+    code === "over_request_rate_limit" || code === "over_email_send_rate_limit"
+  );
+}
+
 async function markActive() {
   (await cookies()).set(LAST_ACTIVE_COOKIE, "1", lastActiveCookieOptions);
 }
@@ -63,6 +72,11 @@ export async function signUp(
     if (error.code === "weak_password") {
       return { ok: false, fieldErrors: { password: error.message } };
     }
+    if (isRateLimited(error.code)) {
+      return { ok: false, error: TOO_MANY_ATTEMPTS };
+    }
+    // Code and status only: never log the user's details.
+    console.error("Sign-up failed", { code: error.code, status: error.status });
     return {
       ok: false,
       error: "Could not create your account. Please try again.",
@@ -81,6 +95,9 @@ export async function logIn(input: LogInInput): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
+    if (isRateLimited(error.code)) {
+      return { ok: false, error: TOO_MANY_ATTEMPTS };
+    }
     return { ok: false, error: "Invalid email or password" };
   }
 

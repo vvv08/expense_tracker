@@ -45,7 +45,9 @@ test("wrong password shows a generic error", async ({ page }) => {
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel("Password").fill("not-the-password");
   await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page.getByRole("alert")).toHaveText("Invalid email or password");
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Invalid email or password" }),
+  ).toBeVisible();
 });
 
 test("email, username and phone must be unique", async ({ page }) => {
