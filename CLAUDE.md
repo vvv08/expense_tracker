@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Expense tracker web app (basic version of a larger vacation tracker). Keep it simple: build only what is asked, ask before adding features or libraries.
+Vacation tracker web app (friends, trips; expenses later inside trips). Mobile-first: phones, then tablets, then desktop. Keep it simple: build only what is asked, ask before adding features or libraries.
 
 ## Stack
 
@@ -8,10 +8,10 @@ Next.js (App Router) · TypeScript (strict) · Supabase (PostgreSQL database, Au
 
 ## Current scope
 
-- Sign up, log in, log out (email + password)
-- Add, edit, delete an expense: amount, category, date, optional note
-- List expenses (newest first) with a total; filter by month and category
-- Currency: Indian Rupee (INR, ₹) only for now
+- Homepage → sign up (email, username, password, 10-digit phone) or log in (email + password); logout after 6 h inactivity
+- Friends panel: search users (partial username, exact email/phone), send/cancel/accept/reject requests, remove friends
+- In-app notifications: request received, accepted, rejected (shown on page load, not live)
+- Trips: empty placeholder. Expenses come later inside Trips; currency INR (₹) only
 
 <!-- Update this list as features are added or the scope changes -->
 
@@ -42,7 +42,7 @@ Next.js (App Router) · TypeScript (strict) · Supabase (PostgreSQL database, Au
 - Naming: files `kebab-case`, components `PascalCase`, variables `camelCase`, database `snake_case`.
 - No secrets in code. Add every new environment variable name to `.env.example`.
 - Every feature ships with tests. Lint, typecheck and tests pass before each commit.
-- Git: one branch per feature, Conventional Commits (`feat:`, `fix:`, `test:`, `chore:`).
+- Git: commit directly to `main` (no feature branches), Conventional Commits (`feat:`, `fix:`, `test:`, `chore:`).
 
 ## Keeping this file useful
 
@@ -57,4 +57,7 @@ Next.js (App Router) · TypeScript (strict) · Supabase (PostgreSQL database, Au
 - Node ≥ 22.22 (`.nvmrc` pins 26, installed via Homebrew); older 22.x crashes Vitest via jsdom/undici.
 - Next.js 16: read `node_modules/next/dist/docs/` before using Next APIs (see `AGENTS.md`). Cache Components is on.
 - No Docker, no local Supabase stack, CLI not linked. Migrations deploy through Supabase's GitHub integration: merging to `main` applies new files in `supabase/migrations/` to the hosted project. Never change the schema in the dashboard.
+- Profiles, requests and notifications are readable only by their owners. Other users' usernames come only from `security definer` RPCs in the migration, which never return email or phone. Writes go through those RPCs too.
+- Inactivity logout: `src/proxy.ts` signs out when the 6 h `last_active` cookie is gone; `IdleLogout` handles open tabs.
+- e2e tests run against the hosted Supabase project and create `e2e-…@example.com` accounts.
 - shadcn/ui uses the `base-nova` style (Base UI primitives) and the `cn` package for class merging (`@/lib/utils`).

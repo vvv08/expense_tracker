@@ -12,7 +12,19 @@ export default defineConfig({
     baseURL,
     trace: "on-first-retry",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // Mobile first: phones and tablets, then desktop. All run in Chromium.
+  projects: [
+    { name: "phone-android", use: { ...devices["Pixel 7"] } },
+    {
+      name: "phone-iphone",
+      use: { ...devices["iPhone 15"], browserName: "chromium" },
+    },
+    {
+      name: "tablet-ipad",
+      use: { ...devices["iPad (gen 11)"], browserName: "chromium" },
+    },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+  ],
   webServer: {
     command: "pnpm dev",
     url: baseURL,
