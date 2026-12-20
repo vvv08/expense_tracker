@@ -1,46 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
-
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { ActionError } from "@/components/shared/action-error";
+import { ConfirmButton } from "@/components/shared/confirm-button";
 import { Button } from "@/components/ui/button";
-import type { ActionResult } from "@/lib/action-result";
+import { useAction } from "@/lib/use-action";
 
 import * as actions from "./actions";
 import type { Relationship } from "./types";
 
 const touch = "h-10 px-4 text-sm";
-
-function useAction() {
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string>();
-  const run = (action: () => Promise<ActionResult>) => {
-    setError(undefined);
-    startTransition(async () => {
-      const result = await action();
-      if (!result.ok) setError(result.error);
-    });
-  };
-  return { isPending, error, run };
-}
-
-function ErrorText({ error }: { error?: string }) {
-  return error ? (
-    <p role="alert" className="text-destructive basis-full text-right text-xs">
-      {error}
-    </p>
-  ) : null;
-}
 
 type RequestActionsProps = {
   username: string;
@@ -119,7 +87,7 @@ export function RequestActions({
         <span className="text-muted-foreground text-sm">Requested</span>
       ) : null}
       {buttons}
-      <ErrorText error={error} />
+      <ActionError error={error} className="basis-full text-right" />
     </div>
   );
 }
@@ -134,37 +102,20 @@ function RemoveFriendButton({
   onConfirm: () => void;
 }) {
   return (
-    <AlertDialog>
-      <AlertDialogTrigger
-        render={
-          <Button
-            variant="outline"
-            className={touch}
-            disabled={disabled}
-            aria-label={`Remove ${username}`}
-          />
-        }
-      >
-        Remove
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Remove {username}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            You will no longer be friends. You can send a new request later.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel className="h-10">Keep</AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive"
-            className="h-10"
-            onClick={onConfirm}
-          >
-            Remove
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmButton
+      title={`Remove ${username}?`}
+      description="You will no longer be friends. You can send a new request later."
+      confirmLabel="Remove"
+      cancelLabel="Keep"
+      destructive
+      onConfirm={onConfirm}
+      triggerProps={{
+        className: touch,
+        disabled,
+        "aria-label": `Remove ${username}`,
+      }}
+    >
+      Remove
+    </ConfirmButton>
   );
 }

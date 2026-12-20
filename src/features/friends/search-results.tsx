@@ -1,4 +1,5 @@
-import { PersonRow } from "./person-row";
+import { PersonRow } from "@/components/shared/person-row";
+
 import { RequestActions } from "./request-actions";
 import type { SearchResult } from "./types";
 

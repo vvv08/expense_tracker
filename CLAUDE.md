@@ -11,7 +11,8 @@ Next.js (App Router) · TypeScript (strict) · Supabase (PostgreSQL database, Au
 - Homepage → sign up (email, username, password, 10-digit phone) or log in (email + password); logout after 6 h inactivity
 - Friends panel: search users (partial username, exact email/phone), send/cancel/accept/reject requests, remove friends
 - In-app notifications: request received, accepted, rejected (shown on page load, not live)
-- Trips: empty placeholder. Expenses come later inside Trips; currency INR (₹) only
+- Trips: create (name + friends), trip requests (accept/reject), Participation pending → Ongoing (all answered) → Completed (creator); creator can cancel invites and delete non-completed trips
+- Expenses come later inside Trips; currency INR (₹) only
 
 <!-- Update this list as features are added or the scope changes -->
 

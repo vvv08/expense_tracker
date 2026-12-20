@@ -1,6 +1,11 @@
 import { Suspense } from "react";
 
-import { BottomNav, SideNav } from "@/components/shared/app-nav";
+import {
+  BottomNav,
+  BottomNavFallback,
+  SideNav,
+  SideNavFallback,
+} from "@/components/shared/app-nav";
 import { IdleLogout } from "@/features/auth/idle-logout";
 import { ProfileMenu } from "@/features/auth/profile-menu";
 import { getCurrentUser } from "@/features/auth/queries";
@@ -34,12 +39,16 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </div>
       </header>
       <div className="flex flex-1">
-        <SideNav />
+        <Suspense fallback={<SideNavFallback />}>
+          <SideNav />
+        </Suspense>
         <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-6 lg:pb-8">
           {children}
         </main>
       </div>
-      <BottomNav />
+      <Suspense fallback={<BottomNavFallback />}>
+        <BottomNav />
+      </Suspense>
       <IdleLogout />
     </div>
   );

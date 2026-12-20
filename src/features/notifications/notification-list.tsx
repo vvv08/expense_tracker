@@ -3,10 +3,14 @@ import { cn } from "@/lib/utils";
 import { RelativeTime } from "./relative-time";
 import type { AppNotification, NotificationType } from "./types";
 
-const MESSAGES: Record<NotificationType, string> = {
-  request_received: "sent you a friend request",
-  request_accepted: "accepted your friend request",
-  request_rejected: "rejected your friend request",
+const MESSAGES: Record<NotificationType, (trip: string) => string> = {
+  request_received: () => "sent you a friend request",
+  request_accepted: () => "accepted your friend request",
+  request_rejected: () => "rejected your friend request",
+  trip_invite_received: (trip) => `invited you to ${trip}`,
+  trip_invite_accepted: (trip) => `accepted your invite to ${trip}`,
+  trip_invite_rejected: (trip) => `rejected your invite to ${trip}`,
+  trip_deleted: (trip) => `deleted ${trip}`,
 };
 
 export function NotificationList({
@@ -41,7 +45,7 @@ export function NotificationList({
           <div className="min-w-0 flex-1">
             <p>
               <span className="font-medium">{notification.actorUsername}</span>{" "}
-              {MESSAGES[notification.type]}
+              {MESSAGES[notification.type](notification.tripName ?? "a trip")}
               {!notification.read ? (
                 <span className="sr-only"> (new)</span>
               ) : null}

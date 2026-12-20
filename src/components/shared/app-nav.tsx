@@ -20,7 +20,15 @@ function useActiveHref() {
 
 /** Fixed tab bar at the bottom of phones and tablets. */
 export function BottomNav() {
-  const active = useActiveHref();
+  return <BottomNavView active={useActiveHref()} />;
+}
+
+/** Shown until the current URL is known (dynamic routes stream it in). */
+export function BottomNavFallback() {
+  return <BottomNavView />;
+}
+
+function BottomNavView({ active }: { active?: string }) {
   return (
     <nav
       aria-label="Main"
@@ -49,7 +57,14 @@ export function BottomNav() {
 
 /** Left sidebar on desktop screens. */
 export function SideNav() {
-  const active = useActiveHref();
+  return <SideNavView active={useActiveHref()} />;
+}
+
+export function SideNavFallback() {
+  return <SideNavView />;
+}
+
+function SideNavView({ active }: { active?: string }) {
   return (
     <nav
       aria-label="Main"

@@ -1,26 +1,6 @@
-import {
-  expect,
-  test,
-  type Browser,
-  type Page,
-  type TestInfo,
-} from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-import { newUser, search, signUp, type TestUser } from "./helpers";
-
-async function newSignedInPage(
-  browser: Browser,
-  testInfo: TestInfo,
-  user: TestUser,
-) {
-  const context = await browser.newContext({
-    ...testInfo.project.use,
-    baseURL: testInfo.project.use.baseURL,
-  });
-  const page = await context.newPage();
-  await signUp(page, user);
-  return page;
-}
+import { newSignedInPage, newUser, search } from "./helpers";
 
 async function openTab(page: Page, name: RegExp) {
   await page.goto("/friends");

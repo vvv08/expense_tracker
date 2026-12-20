@@ -1,4 +1,9 @@
-import { expect, type Page } from "@playwright/test";
+import {
+  expect,
+  type Browser,
+  type Page,
+  type TestInfo,
+} from "@playwright/test";
 
 export type TestUser = {
   email: string;
@@ -49,4 +54,37 @@ export async function search(page: Page, query: string) {
   await page.getByRole("searchbox", { name: "Search users" }).fill(query);
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByText(`Results for “${query}”`)).toBeVisible();
+}
+
+/** A new browser session (same device as the test) with a freshly signed-up user. */
+export async function newSignedInPage(
+  browser: Browser,
+  testInfo: TestInfo,
+  user: TestUser,
+) {
+  const context = await browser.newContext({
+    ...testInfo.project.use,
+    baseURL: testInfo.project.use.baseURL,
+  });
+  const page = await context.newPage();
+  await signUp(page, user);
+  return page;
+}
+
+/** Makes two users friends: the first sends a request, the second accepts it. */
+export async function makeFriends(
+  a: Page,
+  b: Page,
+  bUser: TestUser,
+  aUser: TestUser,
+) {
+  await a.goto("/friends");
+  await search(a, bUser.username);
+  await a.getByRole("button", { name: "Add friend" }).click();
+  await expect(a.getByText("Requested")).toBeVisible();
+  await b.goto("/friends?tab=pending");
+  await b
+    .getByRole("button", { name: `Accept request from ${aUser.username}` })
+    .click();
+  await expect(b.getByText("No requests waiting for you.")).toBeVisible();
 }

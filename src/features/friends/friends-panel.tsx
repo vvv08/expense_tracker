@@ -1,12 +1,8 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { PersonRow } from "@/components/shared/person-row";
+import { UrlTabs } from "@/components/shared/url-tabs";
 
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
-import { PersonRow } from "./person-row";
 import { RequestActions } from "./request-actions";
 import { parseFriendsTab, type FriendsTab } from "./schemas";
 import type { FriendsPanelData, PanelEntry, Relationship } from "./types";
@@ -42,55 +38,23 @@ type FriendsPanelProps = {
 };
 
 export function FriendsPanel({ data }: FriendsPanelProps) {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [tab, setTab] = useState<FriendsTab>(
-    parseFriendsTab(searchParams.get("tab")),
-  );
-
-  const onTabChange = (value: unknown) => {
-    const next = parseFriendsTab(value);
-    setTab(next);
-    const params = new URLSearchParams(searchParams);
-    params.set("tab", next);
-    window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
-  };
-
   return (
-    <Tabs value={tab} onValueChange={onTabChange}>
-      <TabsList className="h-auto! w-full">
-        {TABS.map(({ value, label }) => (
-          <TabsTrigger
-            key={value}
-            value={value}
-            className="min-h-10 gap-1 px-1 text-xs sm:text-sm"
-          >
-            {label}
-            {data[value].length > 0 ? (
-              <Badge
-                variant={value === "pending" ? "default" : "secondary"}
-                className="h-5 min-w-5 px-1.5"
-              >
-                {data[value].length}
-              </Badge>
-            ) : null}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      {TABS.map(({ value, relationship, empty }) => (
-        <TabsContent
-          key={value}
-          value={value}
-          className="bg-card rounded-xl border px-4"
-        >
+    <UrlTabs
+      parse={parseFriendsTab}
+      tabs={TABS.map(({ value, label, relationship, empty }) => ({
+        value,
+        label,
+        count: data[value].length,
+        highlight: value === "pending",
+        content: (
           <EntryList
             entries={data[value]}
             relationship={relationship}
             empty={empty}
           />
-        </TabsContent>
-      ))}
-    </Tabs>
+        ),
+      }))}
+    />
   );
 }
 
