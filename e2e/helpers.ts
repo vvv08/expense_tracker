@@ -88,3 +88,15 @@ export async function makeFriends(
     .click();
   await expect(b.getByText("No requests waiting for you.")).toBeVisible();
 }
+
+/**
+ * Text that is actually on screen. Next.js keeps recently visited pages in the
+ * DOM but hidden (React Activity), and getByText would match those copies too.
+ */
+export function visibleText(
+  page: Page,
+  text: string | RegExp,
+  options?: { exact?: boolean },
+) {
+  return page.getByText(text, options).filter({ visible: true });
+}
