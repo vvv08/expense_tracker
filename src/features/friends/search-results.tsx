@@ -6,9 +6,15 @@ import type { SearchResult } from "./types";
 type SearchResultsProps = {
   query: string;
   results: SearchResult[];
+  /** Called after an action changes one of the results. */
+  onChange?: () => void;
 };
 
-export function SearchResults({ query, results }: SearchResultsProps) {
+export function SearchResults({
+  query,
+  results,
+  onChange,
+}: SearchResultsProps) {
   return (
     <section
       aria-labelledby="search-results-heading"
@@ -33,6 +39,7 @@ export function SearchResults({ query, results }: SearchResultsProps) {
                 userId={result.userId}
                 relationship={result.relationship}
                 requestId={result.requestId}
+                onDone={onChange}
               />
             </PersonRow>
           ))}

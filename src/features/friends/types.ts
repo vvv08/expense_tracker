@@ -22,3 +22,10 @@ export type FriendsPanelData = {
   pending: PanelEntry[];
   sent: PanelEntry[];
 };
+
+export type FriendInfo = {
+  username: string;
+  email: string;
+  phone: string;
+  friendsSince: string;
+};

@@ -2,41 +2,29 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { PageHeader } from "@/components/shared/page-header";
+import { FriendSearch } from "@/features/friends/friend-search";
 import { FriendsPanel } from "@/features/friends/friends-panel";
-import { getFriendsPanel, searchUsers } from "@/features/friends/queries";
-import { SearchResults } from "@/features/friends/search-results";
-import { UserSearch } from "@/features/friends/user-search";
+import { getFriendsPanel } from "@/features/friends/queries";
 
 export const metadata: Metadata = { title: "Friends" };
 
-async function FriendsContent({
-  searchParams,
-}: {
-  searchParams: PageProps<"/friends">["searchParams"];
-}) {
-  const { q } = await searchParams;
-  const query = typeof q === "string" ? q.trim() : "";
+async function FriendsLists() {
   const panel = await getFriendsPanel();
-  const results = query ? await searchUsers(query, panel) : null;
-
-  return (
-    <div className="grid gap-4">
-      <UserSearch />
-      {results ? <SearchResults query={query} results={results} /> : null}
-      <FriendsPanel data={panel} />
-    </div>
-  );
+  return <FriendsPanel data={panel} />;
 }
 
-export default function FriendsPage({ searchParams }: PageProps<"/friends">) {
+export default function FriendsPage() {
   return (
     <>
       <PageHeader title="Friends" />
-      <Suspense
-        fallback={<p className="text-muted-foreground text-sm">Loading…</p>}
-      >
-        <FriendsContent searchParams={searchParams} />
-      </Suspense>
+      <div className="grid gap-4">
+        <FriendSearch />
+        <Suspense
+          fallback={<p className="text-muted-foreground text-sm">Loading…</p>}
+        >
+          <FriendsLists />
+        </Suspense>
+      </div>
     </>
   );
 }

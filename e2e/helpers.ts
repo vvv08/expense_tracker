@@ -50,10 +50,10 @@ export async function logOut(page: Page) {
   await expect(page).toHaveURL(/\/$/);
 }
 
+/** Types into the instant search (no button) and waits for this query's results. */
 export async function search(page: Page, query: string) {
   await page.getByRole("searchbox", { name: "Search users" }).fill(query);
-  await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(page.getByText(`Results for “${query}”`)).toBeVisible();
+  await expect(visibleText(page, `Results for “${query}”`)).toBeVisible();
 }
 
 /** A new browser session (same device as the test) with a freshly signed-up user. */

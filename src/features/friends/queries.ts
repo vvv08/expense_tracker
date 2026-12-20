@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { searchQuerySchema } from "./schemas";
 import type {
+  FriendInfo,
   FriendsPanelData,
   PanelEntry,
   Relationship,
@@ -70,4 +71,30 @@ export async function searchUsers(
     relationship: row.relationship,
     requestId: pendingIds.get(row.user_id),
   }));
+}
+
+type FriendInfoRow = {
+  username: string;
+  email: string;
+  phone: string;
+  friends_since: string;
+};
+
+/** Null unless the signed-in user and this user are accepted friends. */
+export async function getFriendInfo(
+  userId: string,
+): Promise<FriendInfo | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_friend_info", {
+    p_user_id: userId,
+  });
+  if (error) throw new Error("Could not load this friend's info");
+  const row = ((data ?? []) as FriendInfoRow[])[0];
+  if (!row) return null;
+  return {
+    username: row.username,
+    email: row.email,
+    phone: row.phone,
+    friendsSince: row.friends_since,
+  };
 }

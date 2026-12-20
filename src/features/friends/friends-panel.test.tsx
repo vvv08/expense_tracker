@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { FriendsPanel } from "./friends-panel";
 import type { FriendsPanelData } from "./types";
 
-vi.mock("./actions", () => ({}));
+vi.mock("./actions", () => ({ getFriendInfoAction: vi.fn() }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/friends",
   useSearchParams: () => new URLSearchParams(),

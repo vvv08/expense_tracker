@@ -3,7 +3,9 @@
 import type { ActionResult } from "@/lib/action-result";
 import { runRpcWrite } from "@/lib/supabase/rpc-action";
 
-import { idSchema } from "./schemas";
+import { getFriendInfo, getFriendsPanel, searchUsers } from "./queries";
+import { idSchema, searchQuerySchema } from "./schemas";
+import type { FriendInfo, SearchResult } from "./types";
 
 function invalidId(): ActionResult {
   return {
@@ -60,4 +62,22 @@ export async function removeFriend(userId: string): Promise<ActionResult> {
     { p_user_id: id.data },
     "Could not remove this friend.",
   );
+}
+
+/** Instant search from the Friends page. Too-short queries return nothing. */
+export async function searchUsersAction(
+  query: string,
+): Promise<SearchResult[]> {
+  const parsed = searchQuerySchema.safeParse(query);
+  if (!parsed.success) return [];
+  return searchUsers(parsed.data, await getFriendsPanel());
+}
+
+/** A friend's contact details, or null if they are not (or no longer) a friend. */
+export async function getFriendInfoAction(
+  userId: string,
+): Promise<FriendInfo | null> {
+  const id = idSchema.safeParse(userId);
+  if (!id.success) return null;
+  return getFriendInfo(id.data);
 }

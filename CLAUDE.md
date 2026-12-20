@@ -35,6 +35,7 @@ Next.js (App Router) · TypeScript (strict) · Supabase (PostgreSQL database, Au
 ## Rules
 
 - Search before writing: reuse existing components, helpers and schemas. No duplicate logic.
+- Every search uses `InstantSearch` (`src/components/shared/`): 2+ characters, 0.3 s pause, no Search button, never in the URL, cleared on refresh and when leaving the page.
 - Server Components by default; `"use client"` only when interactivity needs it.
 - All writes go through Server Actions validated with a Zod schema shared with the form.
 - Every table has Row Level Security: a user sees and changes only their own rows.
@@ -58,6 +59,7 @@ Next.js (App Router) · TypeScript (strict) · Supabase (PostgreSQL database, Au
 - Node ≥ 22.22 (`.nvmrc` pins 26, installed via Homebrew); older 22.x crashes Vitest via jsdom/undici.
 - Next.js 16: read `node_modules/next/dist/docs/` before using Next APIs (see `AGENTS.md`). Cache Components is on.
 - No Docker, no local Supabase stack, CLI not linked. Migrations deploy through Supabase's GitHub integration: merging to `main` applies new files in `supabase/migrations/` to the hosted project. Never change the schema in the dashboard.
+- Accepted friends can see each other's email and phone, only via the Info popup (`get_friend_info`).
 - Profiles, requests and notifications are readable only by their owners. Other users' usernames come only from `security definer` RPCs in the migration, which never return email or phone. Writes go through those RPCs too.
 - Inactivity logout: `src/proxy.ts` signs out when the 6 h `last_active` cookie is gone; `IdleLogout` handles open tabs.
 - e2e tests run against the hosted Supabase project and create `e2e-…@example.com` accounts Supabase allows ~30 sign-ups per 5 min per IP: run specs in batches. Next keeps visited pages hidden in the DOM (Activity): in e2e use roles or `visibleText()`, not bare `getByText`.

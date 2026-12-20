@@ -15,6 +15,8 @@ type RequestActionsProps = {
   userId: string;
   relationship: Relationship;
   requestId?: string;
+  /** Called after an action succeeds. */
+  onDone?: () => void;
 };
 
 /** The buttons that fit how the signed-in user is related to this user. */
@@ -23,8 +25,9 @@ export function RequestActions({
   userId,
   relationship,
   requestId,
+  onDone,
 }: RequestActionsProps) {
-  const { isPending, error, run } = useAction();
+  const { isPending, error, run } = useAction(onDone);
 
   let buttons;
   if (relationship === "none") {

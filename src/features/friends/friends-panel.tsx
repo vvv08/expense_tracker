@@ -1,6 +1,8 @@
 "use client";
 
 import { PersonRow } from "@/components/shared/person-row";
+
+import { FriendInfoButton } from "./friend-info-button";
 import { UrlTabs } from "@/components/shared/url-tabs";
 
 import { RequestActions } from "./request-actions";
@@ -76,6 +78,9 @@ function EntryList({
     <ul className="divide-y">
       {entries.map((entry) => (
         <PersonRow key={entry.requestId} username={entry.username}>
+          {relationship === "friend" ? (
+            <FriendInfoButton userId={entry.userId} username={entry.username} />
+          ) : null}
           <RequestActions
             username={entry.username}
             userId={entry.userId}

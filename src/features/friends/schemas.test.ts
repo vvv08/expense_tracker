@@ -6,6 +6,8 @@ describe("friends schemas", () => {
   it("trims search queries and rejects empty or long ones", () => {
     expect(searchQuerySchema.parse("  bob ")).toBe("bob");
     expect(searchQuerySchema.safeParse("   ").success).toBe(false);
+    expect(searchQuerySchema.safeParse(" b ").success).toBe(false);
+    expect(searchQuerySchema.safeParse("bo").success).toBe(true);
     expect(searchQuerySchema.safeParse("x".repeat(101)).success).toBe(false);
   });
 
