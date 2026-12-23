@@ -70,11 +70,13 @@ export async function cancelTripInvite(
 export async function completeTrip(tripId: string): Promise<ActionResult> {
   const id = tripIdSchema.safeParse(tripId);
   if (!id.success) return INVALID;
-  return runRpcWrite(
+  const result = await runRpcWrite(
     "complete_trip",
     { p_trip_id: id.data },
     "Could not complete the trip.",
   );
+  if (!result.ok) return result;
+  redirect(`/trips/${id.data}`);
 }
 
 export async function deleteTrip(tripId: string): Promise<ActionResult> {

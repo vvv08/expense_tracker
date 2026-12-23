@@ -17,6 +17,17 @@ async function createTrip(page: Page, name: string, friends: string[]) {
   await expect(page.getByRole("heading", { name })).toBeVisible();
 }
 
+/** Opens Participants or Trip actions from the trip's landing page. */
+async function openSection(page: Page, title: "Participants" | "Trip actions") {
+  await page.getByRole("link", { name: new RegExp(`^${title}`) }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+}
+
+async function backToTrip(page: Page, trip: string) {
+  await page.getByRole("link", { name: trip }).click();
+  await expect(page.getByRole("heading", { name: trip })).toBeVisible();
+}
+
 test("create a trip, answer invites, then complete it", async ({
   browser,
 }, testInfo) => {
@@ -30,6 +41,18 @@ test("create a trip, answer invites, then complete it", async ({
   const trip = `Goa ${Date.now()}`;
   await createTrip(a, trip, [bob.username, carol.username]);
   await expect(visibleText(a, "Participation pending")).toBeVisible();
+
+  // The landing page shows only the summary and the two sections.
+  await expect(a.getByRole("link", { name: /^Participants/ })).toContainText(
+    "1 going · 2 pending",
+  );
+  await expect(a.getByRole("link", { name: /^Trip actions/ })).toBeVisible();
+  await expect(
+    a.getByRole("button", {
+      name: /Delete trip|Mark as completed|Cancel invite/,
+    }),
+  ).toHaveCount(0);
+  await expect(visibleText(a, bob.username)).toHaveCount(0);
   await openTripsTab(a, "pending");
   await expect(a.getByRole("tabpanel").getByText(trip)).toBeVisible();
 
@@ -62,14 +85,37 @@ test("create a trip, answer invites, then complete it", async ({
     .getByRole("link", { name: new RegExp(trip) })
     .click();
   await expect(visibleText(a, "Ongoing", { exact: true })).toBeVisible();
-  await expect(visibleText(a, "Rejected")).toBeVisible();
+  await expect(a.getByRole("link", { name: /^Participants/ })).toContainText(
+    "2 going",
+  );
 
+  await openSection(a, "Participants");
+  await expect(visibleText(a, "Rejected")).toBeVisible();
+  await backToTrip(a, trip);
+
+  // Bob, a participant, can see Trip actions but not use them.
+  await openTripsTab(b, "ongoing");
+  await b
+    .getByRole("tabpanel")
+    .getByRole("link", { name: new RegExp(trip) })
+    .click();
+  await openSection(b, "Trip actions");
+  await expect(
+    visibleText(b, `Only ${alice.username} can complete or delete this trip.`),
+  ).toBeVisible();
+
+  await openSection(a, "Trip actions");
   await a.getByRole("button", { name: "Mark as completed" }).click();
   await a
     .getByRole("alertdialog")
     .getByRole("button", { name: "Mark as completed" })
     .click();
+  await expect(a.getByRole("heading", { name: trip })).toBeVisible();
   await expect(visibleText(a, "Completed", { exact: true })).toBeVisible();
+  await openSection(a, "Trip actions");
+  await expect(
+    visibleText(a, "This trip is completed. No actions available."),
+  ).toBeVisible();
 
   await openTripsTab(b, "completed");
   await expect(b.getByRole("tabpanel").getByText(trip)).toBeVisible();
@@ -86,6 +132,7 @@ test("solo trip, cancelled invite and deleted trip", async ({
   const solo = `Solo ${Date.now()}`;
   await createTrip(a, solo, []);
   await expect(visibleText(a, "Ongoing", { exact: true })).toBeVisible();
+  await openSection(a, "Participants");
   await expect(visibleText(a, "Just you on this trip.")).toBeVisible();
 
   await makeFriends(a, b, bob, alice);
@@ -93,9 +140,12 @@ test("solo trip, cancelled invite and deleted trip", async ({
   // Cancelling the last pending invite makes the trip ongoing.
   const cancelled = `Cancel ${Date.now()}`;
   await createTrip(a, cancelled, [bob.username]);
+  await openSection(a, "Participants");
   await a
     .getByRole("button", { name: `Cancel invite for ${bob.username}` })
     .click();
+  await expect(visibleText(a, "Just you on this trip.")).toBeVisible();
+  await backToTrip(a, cancelled);
   await expect(visibleText(a, "Ongoing", { exact: true })).toBeVisible();
   await openTripsTab(b, "requests");
   await expect(visibleText(b, "No trip requests.")).toBeVisible();
@@ -106,6 +156,10 @@ test("solo trip, cancelled invite and deleted trip", async ({
   await openTripsTab(b, "requests");
   await expect(visibleText(b, deleted)).toBeVisible();
 
+  await openSection(a, "Trip actions");
+  await expect(
+    a.getByRole("button", { name: "Mark as completed" }),
+  ).toHaveCount(0);
   await a.getByRole("button", { name: "Delete trip" }).click();
   await a
     .getByRole("alertdialog")
