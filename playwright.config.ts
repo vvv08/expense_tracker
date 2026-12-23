@@ -14,6 +14,8 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "on-first-retry",
+    // Fail a stuck click with a clear error instead of waiting for the test timeout.
+    actionTimeout: 15_000,
   },
   // Mobile first: phones and tablets, then desktop. All run in Chromium.
   projects: [

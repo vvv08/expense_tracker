@@ -69,18 +69,25 @@ export async function goToSection(
   const link = new RegExp(
     `^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(, \\d+)?$`,
   );
+  // Next keeps recently visited pages mounted but hidden, so match only what's on screen.
   if (isDesktop(page)) {
     await page
       .getByRole("navigation", { name: /sections$/ })
+      .filter({ visible: true })
       .getByRole("link", { name: link })
       .click();
   } else {
-    await page.getByRole("button", { name: /sections$/ }).click();
+    await page
+      .getByRole("button", { name: /sections$/ })
+      .filter({ visible: true })
+      .click();
     await page.getByRole("dialog").getByRole("link", { name: link }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
   }
   await expect(
-    page.getByRole("heading", { level: 1, name: heading }),
+    page
+      .getByRole("heading", { level: 1, name: heading })
+      .filter({ visible: true }),
   ).toBeVisible();
 }
 

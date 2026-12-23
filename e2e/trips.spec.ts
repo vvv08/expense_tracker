@@ -34,6 +34,14 @@ async function createTrip(page: Page, name: string, friends: string[]) {
   await expect(page.getByRole("heading", { name })).toBeVisible();
 }
 
+/** The trip's status badge (not the sidebar's section links of the same name). */
+function statusBadge(page: Page, status: string) {
+  return page
+    .getByRole("main")
+    .getByText(status, { exact: true })
+    .filter({ visible: true });
+}
+
 /** Opens Participants or Trip actions from a trip page (sidebar or drawer). */
 async function openSection(page: Page, title: "Participants" | "Trip actions") {
   await goToSection(page, title);
@@ -47,6 +55,8 @@ async function backToTrip(page: Page, trip: string) {
 test("create a trip, answer invites, then complete it", async ({
   browser,
 }, testInfo) => {
+  // Three accounts, two friendships and two invites: the longest flow.
+  test.setTimeout(120_000);
   const [alice, bob, carol] = [newUser(), newUser(), newUser()];
   const a = await newSignedInPage(browser, testInfo, alice);
   const b = await newSignedInPage(browser, testInfo, bob);
@@ -56,7 +66,7 @@ test("create a trip, answer invites, then complete it", async ({
 
   const trip = `Goa ${Date.now()}`;
   await createTrip(a, trip, [bob.username, carol.username]);
-  await expect(visibleText(a, "Participation pending")).toBeVisible();
+  await expect(statusBadge(a, "Participation pending")).toBeVisible();
 
   // The trip page shows only the summary; sections are in the sidebar or drawer.
   await expect(
@@ -96,7 +106,9 @@ test("create a trip, answer invites, then complete it", async ({
     .getByRole("main")
     .getByRole("link", { name: new RegExp(trip) })
     .click();
-  await expect(visibleText(a, "Ongoing", { exact: true })).toBeVisible();
+  // Wait for the trip page itself: the Ongoing list's heading is also "Ongoing".
+  await expect(a.getByRole("heading", { level: 1, name: trip })).toBeVisible();
+  await expect(statusBadge(a, "Ongoing")).toBeVisible();
 
   await openSection(a, "Participants");
   await expect(visibleText(a, "Rejected")).toBeVisible();
@@ -108,6 +120,7 @@ test("create a trip, answer invites, then complete it", async ({
     .getByRole("main")
     .getByRole("link", { name: new RegExp(trip) })
     .click();
+  await expect(b.getByRole("heading", { level: 1, name: trip })).toBeVisible();
   await openSection(b, "Trip actions");
   await expect(
     visibleText(b, `Only ${alice.username} can complete or delete this trip.`),
@@ -120,7 +133,7 @@ test("create a trip, answer invites, then complete it", async ({
     .getByRole("button", { name: "Mark as completed" })
     .click();
   await expect(a.getByRole("heading", { name: trip })).toBeVisible();
-  await expect(visibleText(a, "Completed", { exact: true })).toBeVisible();
+  await expect(statusBadge(a, "Completed")).toBeVisible();
   await openSection(a, "Trip actions");
   await expect(
     visibleText(a, "This trip is completed. No actions available."),
@@ -140,7 +153,7 @@ test("solo trip, cancelled invite and deleted trip", async ({
   // Solo trips start straight away.
   const solo = `Solo ${Date.now()}`;
   await createTrip(a, solo, []);
-  await expect(visibleText(a, "Ongoing", { exact: true })).toBeVisible();
+  await expect(statusBadge(a, "Ongoing")).toBeVisible();
 
   // Inside a trip, only that trip's sections are offered.
   if ((a.viewportSize()?.width ?? 0) >= 1024) {
@@ -177,7 +190,7 @@ test("solo trip, cancelled invite and deleted trip", async ({
     .click();
   await expect(visibleText(a, "Just you on this trip.")).toBeVisible();
   await backToTrip(a, cancelled);
-  await expect(visibleText(a, "Ongoing", { exact: true })).toBeVisible();
+  await expect(statusBadge(a, "Ongoing")).toBeVisible();
   await openTripsTab(b, "requests");
   await expect(visibleText(b, "No trip requests.")).toBeVisible();
 

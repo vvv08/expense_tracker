@@ -50,7 +50,7 @@ test("send, accept and remove a friend", async ({ browser }, testInfo) => {
     .getByRole("navigation", { name: "Main" })
     .getByRole("link", { name: "Trips" })
     .click();
-  await expect(a.getByRole("heading", { name: "Trips" })).toBeVisible();
+  await expect(a.getByRole("heading", { name: "Ongoing" })).toBeVisible();
   await a
     .getByRole("navigation", { name: "Main" })
     .getByRole("link", { name: "Friends" })
