@@ -26,22 +26,62 @@ export function newUser(): TestUser {
   };
 }
 
+/** Answers one wizard question and presses Next. */
+export async function answerStep(page: Page, label: string, value: string) {
+  await page.getByLabel(label).fill(value);
+  await page.getByRole("button", { name: "Next" }).click();
+}
+
 export async function signUp(page: Page, user: TestUser) {
   await page.goto("/signup");
-  await page.getByLabel("Email").fill(user.email);
-  await page.getByLabel("Username").fill(user.username);
-  await page.getByLabel("Password").fill(user.password);
-  await page.getByLabel("Phone number").fill(user.phone);
+  await answerStep(page, "Email", user.email);
+  await answerStep(page, "Username", user.username);
+  await answerStep(page, "Password", user.password);
+  await answerStep(page, "Phone number", user.phone);
+  await expect(
+    page.getByRole("heading", { name: "Review your answers" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/friends$/);
 }
 
 export async function logIn(page: Page, user: TestUser) {
   await page.goto("/login");
-  await page.getByLabel("Email").fill(user.email);
+  await answerStep(page, "Email", user.email);
   await page.getByLabel("Password").fill(user.password);
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page).toHaveURL(/\/friends$/);
+}
+
+function isDesktop(page: Page) {
+  return (page.viewportSize()?.width ?? 0) >= 1024;
+}
+
+/**
+ * Opens a section (e.g. "Requests sent", "Participants") the way a user would:
+ * from the sidebar on desktop, or the right-side drawer on phones and tablets.
+ */
+export async function goToSection(
+  page: Page,
+  label: string,
+  heading: string = label,
+) {
+  const link = new RegExp(
+    `^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(, \\d+)?$`,
+  );
+  if (isDesktop(page)) {
+    await page
+      .getByRole("navigation", { name: /sections$/ })
+      .getByRole("link", { name: link })
+      .click();
+  } else {
+    await page.getByRole("button", { name: /sections$/ }).click();
+    await page.getByRole("dialog").getByRole("link", { name: link }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+  await expect(
+    page.getByRole("heading", { level: 1, name: heading }),
+  ).toBeVisible();
 }
 
 export async function logOut(page: Page) {
@@ -82,7 +122,7 @@ export async function makeFriends(
   await search(a, bUser.username);
   await a.getByRole("button", { name: "Add friend" }).click();
   await expect(a.getByText("Requested")).toBeVisible();
-  await b.goto("/friends?tab=pending");
+  await b.goto("/friends/pending");
   await b
     .getByRole("button", { name: `Accept request from ${aUser.username}` })
     .click();

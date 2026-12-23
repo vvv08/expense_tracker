@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createTripSchema, parseTripsTab } from "./schemas";
+import { createTripSchema } from "./schemas";
 
 const FRIEND = "11111111-1111-4111-8111-111111111111";
 
@@ -37,12 +37,5 @@ describe("createTripSchema", () => {
       createTripSchema.safeParse({ name: "Goa", participantIds: ["bob"] })
         .success,
     ).toBe(false);
-  });
-});
-
-describe("parseTripsTab", () => {
-  it("falls back to Ongoing", () => {
-    expect(parseTripsTab("requests")).toBe("requests");
-    expect(parseTripsTab("nope")).toBe("ongoing");
   });
 });

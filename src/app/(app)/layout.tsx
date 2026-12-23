@@ -27,7 +27,7 @@ async function HeaderActions() {
   );
 }
 
-export default function AppLayout({ children }: LayoutProps<"/">) {
+export default function AppLayout({ children, sections }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-dvh flex-1 flex-col">
       <header className="bg-background/95 sticky top-0 z-30 border-b pt-[env(safe-area-inset-top)] backdrop-blur">
@@ -39,8 +39,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </div>
       </header>
       <div className="flex flex-1">
-        <Suspense fallback={<SideNavFallback />}>
-          <SideNav />
+        <Suspense fallback={<SideNavFallback sections={sections} />}>
+          <SideNav sections={sections} />
         </Suspense>
         <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-6 lg:pb-8">
           {children}

@@ -1,30 +1,20 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 
-import { PageHeader } from "@/components/shared/page-header";
+import { SectionPageHeading } from "@/components/shared/section-page-heading";
 import { FriendSearch } from "@/features/friends/friend-search";
-import { FriendsPanel } from "@/features/friends/friends-panel";
-import { getFriendsPanel } from "@/features/friends/queries";
+import { FriendsSections } from "@/features/friends/friends-sections";
 
-export const metadata: Metadata = { title: "Friends" };
+export const metadata: Metadata = { title: "Add friends" };
 
-async function FriendsLists() {
-  const panel = await getFriendsPanel();
-  return <FriendsPanel data={panel} />;
-}
-
-export default function FriendsPage() {
+export default function AddFriendsPage() {
   return (
     <>
-      <PageHeader title="Friends" />
-      <div className="grid gap-4">
-        <FriendSearch />
-        <Suspense
-          fallback={<p className="text-muted-foreground text-sm">Loading…</p>}
-        >
-          <FriendsLists />
-        </Suspense>
-      </div>
+      <SectionPageHeading
+        title="Add friends"
+        drawerTitle="Friends"
+        sections={<FriendsSections />}
+      />
+      <FriendSearch />
     </>
   );
 }

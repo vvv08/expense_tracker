@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { PageHeader } from "@/components/shared/page-header";
+import { SectionPageHeading } from "@/components/shared/section-page-heading";
 import { getTrip } from "@/features/trips/queries";
 import { TripBackLink } from "@/features/trips/trip-back-link";
-import { tripCountsText } from "@/features/trips/trip-card";
-import { TripSectionLink } from "@/features/trips/trip-section-link";
+import { TripSections } from "@/features/trips/trip-sections";
 import { TripSummary } from "@/features/trips/trip-summary";
 
 export const metadata: Metadata = { title: "Trip" };
@@ -19,31 +18,14 @@ async function TripContent({
   const { id } = await params;
   const trip = await getTrip(id);
   if (!trip) notFound();
-
-  const counts = tripCountsText({
-    goingCount:
-      trip.participants.filter((p) => p.status === "accepted").length + 1,
-    pendingCount: trip.participants.filter((p) => p.status === "invited")
-      .length,
-  });
-
   return (
     <>
-      <PageHeader title={trip.name} />
-      <div className="grid gap-4">
-        <TripSummary trip={trip} />
-        <ul className="bg-card divide-y overflow-hidden rounded-xl border">
-          <TripSectionLink
-            href={`/trips/${trip.id}/participants`}
-            title="Participants"
-            subtitle={counts}
-          />
-          <TripSectionLink
-            href={`/trips/${trip.id}/actions`}
-            title="Trip actions"
-          />
-        </ul>
-      </div>
+      <SectionPageHeading
+        title={trip.name}
+        drawerTitle={trip.name}
+        sections={<TripSections tripId={trip.id} showTitle={false} />}
+      />
+      <TripSummary trip={trip} />
     </>
   );
 }

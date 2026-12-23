@@ -1,26 +1,42 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { makeFriends, newSignedInPage, newUser, visibleText } from "./helpers";
+import {
+  answerStep,
+  goToSection,
+  makeFriends,
+  newSignedInPage,
+  newUser,
+  visibleText,
+} from "./helpers";
 
-async function openTripsTab(page: Page, tab: string) {
-  await page.goto(`/trips?tab=${tab}`);
+const TRIPS_PAGES = {
+  ongoing: "/trips",
+  pending: "/trips/pending",
+  requests: "/trips/requests",
+  completed: "/trips/completed",
+} as const;
+
+async function openTripsTab(page: Page, section: keyof typeof TRIPS_PAGES) {
+  await page.goto(TRIPS_PAGES[section]);
 }
 
 async function createTrip(page: Page, name: string, friends: string[]) {
-  await page.goto("/trips");
-  await page.getByRole("link", { name: "Create trip" }).click();
-  await page.getByLabel("Trip name").fill(name);
+  await page.goto("/trips/new");
+  await answerStep(page, "Trip name", name);
   for (const friend of friends) {
     await page.getByRole("checkbox", { name: friend }).check({ force: true });
   }
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Review your answers" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Create trip" }).click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
 }
 
-/** Opens Participants or Trip actions from the trip's landing page. */
+/** Opens Participants or Trip actions from a trip page (sidebar or drawer). */
 async function openSection(page: Page, title: "Participants" | "Trip actions") {
-  await page.getByRole("link", { name: new RegExp(`^${title}`) }).click();
-  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await goToSection(page, title);
 }
 
 async function backToTrip(page: Page, trip: string) {
@@ -42,19 +58,15 @@ test("create a trip, answer invites, then complete it", async ({
   await createTrip(a, trip, [bob.username, carol.username]);
   await expect(visibleText(a, "Participation pending")).toBeVisible();
 
-  // The landing page shows only the summary and the two sections.
-  await expect(a.getByRole("link", { name: /^Participants/ })).toContainText(
-    "1 going · 2 pending",
-  );
-  await expect(a.getByRole("link", { name: /^Trip actions/ })).toBeVisible();
+  // The trip page shows only the summary; sections are in the sidebar or drawer.
   await expect(
-    a.getByRole("button", {
+    a.getByRole("main").getByRole("button", {
       name: /Delete trip|Mark as completed|Cancel invite/,
     }),
   ).toHaveCount(0);
-  await expect(visibleText(a, bob.username)).toHaveCount(0);
+  await expect(a.getByRole("main").getByText(bob.username)).toHaveCount(0);
   await openTripsTab(a, "pending");
-  await expect(a.getByRole("tabpanel").getByText(trip)).toBeVisible();
+  await expect(a.getByRole("main").getByText(trip)).toBeVisible();
 
   // Bob sees the request with the creator and the other invitee, and accepts.
   await openTripsTab(b, "requests");
@@ -63,7 +75,7 @@ test("create a trip, answer invites, then complete it", async ({
   await b.getByRole("button", { name: `Accept invite to ${trip}` }).click();
   await expect(visibleText(b, "No trip requests.")).toBeVisible();
   await openTripsTab(b, "pending");
-  await expect(b.getByRole("tabpanel").getByText(trip)).toBeVisible();
+  await expect(b.getByRole("main").getByText(trip)).toBeVisible();
 
   // Carol rejects: everyone has answered, so the trip becomes ongoing.
   await openTripsTab(c, "requests");
@@ -81,13 +93,10 @@ test("create a trip, answer invites, then complete it", async ({
 
   await openTripsTab(a, "ongoing");
   await a
-    .getByRole("tabpanel")
+    .getByRole("main")
     .getByRole("link", { name: new RegExp(trip) })
     .click();
   await expect(visibleText(a, "Ongoing", { exact: true })).toBeVisible();
-  await expect(a.getByRole("link", { name: /^Participants/ })).toContainText(
-    "2 going",
-  );
 
   await openSection(a, "Participants");
   await expect(visibleText(a, "Rejected")).toBeVisible();
@@ -96,7 +105,7 @@ test("create a trip, answer invites, then complete it", async ({
   // Bob, a participant, can see Trip actions but not use them.
   await openTripsTab(b, "ongoing");
   await b
-    .getByRole("tabpanel")
+    .getByRole("main")
     .getByRole("link", { name: new RegExp(trip) })
     .click();
   await openSection(b, "Trip actions");
@@ -118,7 +127,7 @@ test("create a trip, answer invites, then complete it", async ({
   ).toBeVisible();
 
   await openTripsTab(b, "completed");
-  await expect(b.getByRole("tabpanel").getByText(trip)).toBeVisible();
+  await expect(b.getByRole("main").getByText(trip)).toBeVisible();
 });
 
 test("solo trip, cancelled invite and deleted trip", async ({
@@ -132,6 +141,28 @@ test("solo trip, cancelled invite and deleted trip", async ({
   const solo = `Solo ${Date.now()}`;
   await createTrip(a, solo, []);
   await expect(visibleText(a, "Ongoing", { exact: true })).toBeVisible();
+
+  // Inside a trip, only that trip's sections are offered.
+  if ((a.viewportSize()?.width ?? 0) >= 1024) {
+    const tripNav = a.getByRole("navigation", { name: "Trip sections" });
+    await expect(tripNav.getByText(solo)).toBeVisible();
+    await expect(
+      tripNav.getByRole("link", { name: "Overview" }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(
+      a.getByRole("navigation", { name: "Trips sections" }),
+    ).toHaveCount(0);
+  } else {
+    await a.getByRole("button", { name: `${solo} sections` }).click();
+    const drawer = a.getByRole("dialog");
+    await expect(drawer.getByRole("link")).toHaveText([
+      "Overview",
+      "Participants",
+      "Trip actions",
+    ]);
+    await drawer.getByRole("button", { name: "Close sections" }).click();
+    await expect(drawer).toHaveCount(0);
+  }
   await openSection(a, "Participants");
   await expect(visibleText(a, "Just you on this trip.")).toBeVisible();
 

@@ -11,26 +11,37 @@ const friends = [
   { userId: "22222222-2222-4222-8222-222222222222", username: "carol" },
 ];
 
+async function next() {
+  await userEvent.click(screen.getByRole("button", { name: "Next" }));
+}
+
 describe("CreateTripForm", () => {
-  it("requires a name", async () => {
-    const action = vi.fn();
-    render(<CreateTripForm friends={friends} action={action} />);
-    await userEvent.click(screen.getByRole("button", { name: "Create trip" }));
+  it("requires a name before moving on", async () => {
+    render(<CreateTripForm friends={friends} action={vi.fn()} />);
+    await next();
     expect(
       await screen.findByText("Give your trip a name"),
     ).toBeInTheDocument();
-    expect(action).not.toHaveBeenCalled();
+    expect(screen.getByText("Step 1 of 3")).toBeInTheDocument();
   });
 
-  it("creates a trip with the selected friends", async () => {
+  it("asks the name, then friends, then reviews and creates", async () => {
     const action = vi.fn().mockResolvedValue({ ok: true });
     render(<CreateTripForm friends={friends} action={action} />);
 
     await userEvent.type(screen.getByLabelText("Trip name"), "Goa");
-    await userEvent.click(screen.getByRole("checkbox", { name: "bob" }));
-    await userEvent.click(screen.getByRole("checkbox", { name: "carol" }));
-    await userEvent.click(screen.getByRole("checkbox", { name: "bob" }));
+    await next();
+    await userEvent.click(
+      await screen.findByRole("checkbox", { name: "carol" }),
+    );
     expect(screen.getByText("1 selected")).toBeInTheDocument();
+    await next();
+
+    expect(
+      await screen.findByRole("heading", { name: "Review your answers" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Goa")).toBeInTheDocument();
+    expect(screen.getByText("carol")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Create trip" }));
     expect(action).toHaveBeenCalledWith({
@@ -39,27 +50,17 @@ describe("CreateTripForm", () => {
     });
   });
 
-  it("allows a solo trip when you have no friends", async () => {
+  it("allows a solo trip and says so in the review", async () => {
     const action = vi.fn().mockResolvedValue({ ok: true });
     render(<CreateTripForm friends={[]} action={action} />);
-    expect(
-      screen.getByRole("link", { name: "add friends first" }),
-    ).toHaveAttribute("href", "/friends");
-
     await userEvent.type(screen.getByLabelText("Trip name"), "Solo");
+    await next();
+    expect(
+      await screen.findByRole("link", { name: "add friends first" }),
+    ).toHaveAttribute("href", "/friends");
+    await next();
+    expect(await screen.findByText("Just you")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Create trip" }));
     expect(action).toHaveBeenCalledWith({ name: "Solo", participantIds: [] });
-  });
-
-  it("shows a server error", async () => {
-    const action = vi
-      .fn()
-      .mockResolvedValue({ ok: false, error: "Could not create the trip." });
-    render(<CreateTripForm friends={friends} action={action} />);
-    await userEvent.type(screen.getByLabelText("Trip name"), "Goa");
-    await userEvent.click(screen.getByRole("button", { name: "Create trip" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Could not create the trip.",
-    );
   });
 });

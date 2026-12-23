@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { PageHeader } from "@/components/shared/page-header";
+import { SectionPageHeading } from "@/components/shared/section-page-heading";
 import { getTrip } from "@/features/trips/queries";
 import { TripActions } from "@/features/trips/trip-actions";
 import { TripBackLink } from "@/features/trips/trip-back-link";
+import { TripSections } from "@/features/trips/trip-sections";
 
 export const metadata: Metadata = { title: "Trip actions" };
 
@@ -20,7 +21,11 @@ async function ActionsContent({
   return (
     <>
       <TripBackLink href={`/trips/${trip.id}`} label={trip.name} />
-      <PageHeader title="Trip actions" />
+      <SectionPageHeading
+        title="Trip actions"
+        drawerTitle={trip.name}
+        sections={<TripSections tripId={trip.id} showTitle={false} />}
+      />
       <TripActions trip={trip} />
     </>
   );

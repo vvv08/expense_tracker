@@ -15,20 +15,6 @@ export type CreateTripInput = z.infer<typeof createTripSchema>;
 
 export const tripIdSchema = z.uuid();
 
-export const TRIPS_TABS = [
-  "ongoing",
-  "pending",
-  "requests",
-  "completed",
-] as const;
-export type TripsTab = (typeof TRIPS_TABS)[number];
-
-export function parseTripsTab(value: unknown): TripsTab {
-  return TRIPS_TABS.includes(value as TripsTab)
-    ? (value as TripsTab)
-    : "ongoing";
-}
-
 /** Participant lists arrive from the database as JSON; check their shape. */
 export const requestParticipantsSchema = z.array(
   z.object({

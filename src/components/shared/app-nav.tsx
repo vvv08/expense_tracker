@@ -3,6 +3,7 @@
 import { Luggage, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -56,15 +57,20 @@ function BottomNavView({ active }: { active?: string }) {
 }
 
 /** Left sidebar on desktop screens. */
-export function SideNav() {
-  return <SideNavView active={useActiveHref()} />;
+type SideNavProps = {
+  /** The active area's sections (Friends, Trips or one trip), shown nested under it. */
+  sections?: ReactNode;
+};
+
+export function SideNav({ sections }: SideNavProps) {
+  return <SideNavView active={useActiveHref()} sections={sections} />;
 }
 
-export function SideNavFallback() {
-  return <SideNavView />;
+export function SideNavFallback({ sections }: SideNavProps) {
+  return <SideNavView sections={sections} />;
 }
 
-function SideNavView({ active }: { active?: string }) {
+function SideNavView({ active, sections }: SideNavProps & { active?: string }) {
   return (
     <nav
       aria-label="Main"
@@ -85,9 +91,14 @@ function SideNavView({ active }: { active?: string }) {
               <Icon className="size-5" aria-hidden />
               {label}
             </Link>
+            {active === href && sections ? (
+              <div className="mt-1 ml-4 border-l pl-2">{sections}</div>
+            ) : null}
           </li>
         ))}
       </ul>
+      {/* Until the current URL is known, show the sections below the list. */}
+      {!active && sections ? <div className="mt-2">{sections}</div> : null}
     </nav>
   );
 }

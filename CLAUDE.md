@@ -9,9 +9,9 @@ Next.js (App Router) · TypeScript (strict) · Supabase (PostgreSQL database, Au
 ## Current scope
 
 - Homepage → sign up (email, username, password, 10-digit phone) or log in (email + password); logout after 6 h inactivity
-- Friends panel: search users (partial username, exact email/phone), send/cancel/accept/reject requests, remove friends
+- Friends sections: Add friends (search: partial username, exact email/phone; `/friends`), Friends (Info, Remove), Request pending, Requests sent
 - In-app notifications: request received, accepted, rejected (shown on page load, not live)
-- Trips: create (name + friends), trip requests (accept/reject), Participation pending → Ongoing (all answered) → Completed (creator); creator can cancel invites and delete non-completed trips
+- Trips sections: Create trip, Ongoing (`/trips`), Participation pending, Trip requests, Completed. A trip: Overview, Participants, Trip actions. Trips: create (name + friends), trip requests (accept/reject), Participation pending → Ongoing (all answered) → Completed (creator); creator can cancel invites and delete non-completed trips
 - Expenses come later inside Trips; currency INR (₹) only
 
 <!-- Update this list as features are added or the scope changes -->
@@ -35,6 +35,8 @@ Next.js (App Router) · TypeScript (strict) · Supabase (PostgreSQL database, Au
 ## Rules
 
 - Search before writing: reuse existing components, helpers and schemas. No duplicate logic.
+- Every form is a `FormWizard` (`src/components/shared/`): one question per step, Step n of N, Back keeps answers, Next checks format then server (e.g. taken), Enter does nothing, Review step before submit (not on Log in).
+- Areas with sub-sections use `SectionNav`: nested under the active item in the desktop sidebar via the `@sections` parallel route (mirror every new route there), and in a right-side `SectionsDrawer` (`SectionPageHeading`) on phones and tablets.
 - Every search uses `InstantSearch` (`src/components/shared/`): 2+ characters, 0.3 s pause, no Search button, never in the URL, cleared on refresh and when leaving the page.
 - Server Components by default; `"use client"` only when interactivity needs it.
 - All writes go through Server Actions validated with a Zod schema shared with the form.

@@ -8,8 +8,11 @@ import { LAST_ACTIVE_COOKIE, lastActiveCookieOptions } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
 import {
+  emailSchema,
   logInSchema,
+  phoneSchema,
   signUpSchema,
+  usernameSchema,
   type LogInInput,
   type SignUpInput,
 } from "./schemas";
@@ -119,4 +122,66 @@ export async function touchSession() {
   if (data?.claims) {
     await markActive();
   }
+}
+
+// Wizard step checks. Each returns a message to show, or undefined if fine.
+
+const CHECK_FAILED = "Could not check right now. Please try again.";
+
+async function emailRegistered(email: string): Promise<boolean | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("check_email_registered", {
+    p_email: email,
+  });
+  return error ? null : data === true;
+}
+
+async function availability(username: string, phone: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .rpc("check_signup_available", { p_username: username, p_phone: phone })
+    .single<{ username_taken: boolean; phone_taken: boolean }>();
+  return error ? null : data;
+}
+
+export async function checkEmailAvailable(
+  email: string,
+): Promise<string | undefined> {
+  const parsed = emailSchema.safeParse(email);
+  if (!parsed.success) return parsed.error.issues[0]?.message;
+  const taken = await emailRegistered(parsed.data);
+  if (taken === null) return CHECK_FAILED;
+  return taken ? "An account with this email already exists" : undefined;
+}
+
+export async function checkUsernameAvailable(
+  username: string,
+): Promise<string | undefined> {
+  const parsed = usernameSchema.safeParse(username);
+  if (!parsed.success) return parsed.error.issues[0]?.message;
+  const result = await availability(parsed.data, "");
+  if (!result) return CHECK_FAILED;
+  return result.username_taken ? "This username is taken" : undefined;
+}
+
+export async function checkPhoneAvailable(
+  phone: string,
+): Promise<string | undefined> {
+  const parsed = phoneSchema.safeParse(phone);
+  if (!parsed.success) return parsed.error.issues[0]?.message;
+  const result = await availability("", parsed.data);
+  if (!result) return CHECK_FAILED;
+  return result.phone_taken
+    ? "This phone number is already registered"
+    : undefined;
+}
+
+export async function checkEmailRegistered(
+  email: string,
+): Promise<string | undefined> {
+  const parsed = emailSchema.safeParse(email);
+  if (!parsed.success) return parsed.error.issues[0]?.message;
+  const registered = await emailRegistered(parsed.data);
+  if (registered === null) return CHECK_FAILED;
+  return registered ? undefined : "No account with this email";
 }

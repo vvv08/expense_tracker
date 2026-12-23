@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { idSchema, parseFriendsTab, searchQuerySchema } from "./schemas";
+import { idSchema, searchQuerySchema } from "./schemas";
 
 describe("friends schemas", () => {
   it("trims search queries and rejects empty or long ones", () => {
@@ -16,11 +16,5 @@ describe("friends schemas", () => {
       idSchema.safeParse("11111111-1111-4111-8111-111111111111").success,
     ).toBe(true);
     expect(idSchema.safeParse("1; drop table").success).toBe(false);
-  });
-
-  it("falls back to the Friends tab for unknown values", () => {
-    expect(parseFriendsTab("pending")).toBe("pending");
-    expect(parseFriendsTab("nope")).toBe("friends");
-    expect(parseFriendsTab(null)).toBe("friends");
   });
 });

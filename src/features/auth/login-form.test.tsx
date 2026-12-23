@@ -4,34 +4,23 @@ import { describe, expect, it, vi } from "vitest";
 
 import { LogInForm } from "./login-form";
 
-vi.mock("./actions", () => ({ logIn: vi.fn() }));
+vi.mock("./actions", () => ({ logIn: vi.fn(), checkEmailRegistered: vi.fn() }));
 
 describe("LogInForm", () => {
-  it("requires email and password", async () => {
-    const user = userEvent.setup();
-    const action = vi.fn();
-    render(<LogInForm action={action} />);
-
-    await user.click(screen.getByRole("button", { name: "Log in" }));
-
-    expect(
-      await screen.findByText("Enter a valid email address"),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Enter your password")).toBeInTheDocument();
-    expect(action).not.toHaveBeenCalled();
-  });
-
-  it("shows the server error for wrong credentials", async () => {
-    const user = userEvent.setup();
+  it("asks for the email, checks it has an account, then the password, with no review", async () => {
     const action = vi
       .fn()
       .mockResolvedValue({ ok: false, error: "Invalid email or password" });
-    render(<LogInForm action={action} />);
+    const checkEmail = vi.fn().mockResolvedValue(undefined);
+    render(<LogInForm action={action} checkEmail={checkEmail} />);
 
-    await user.type(screen.getByLabelText("Email"), "ravi@example.com");
-    await user.type(screen.getByLabelText("Password"), "wrongpass");
-    await user.click(screen.getByRole("button", { name: "Log in" }));
+    expect(screen.getByText("Step 1 of 2")).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Email"), "ravi@example.com");
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(checkEmail).toHaveBeenCalledWith("ravi@example.com");
 
+    await userEvent.type(await screen.findByLabelText("Password"), "wrongpass");
+    await userEvent.click(screen.getByRole("button", { name: "Log in" }));
     expect(action).toHaveBeenCalledWith({
       email: "ravi@example.com",
       password: "wrongpass",
@@ -41,8 +30,19 @@ describe("LogInForm", () => {
     );
   });
 
+  it("says when there is no account with the email", async () => {
+    const checkEmail = vi.fn().mockResolvedValue("No account with this email");
+    render(<LogInForm action={vi.fn()} checkEmail={checkEmail} />);
+    await userEvent.type(screen.getByLabelText("Email"), "nobody@example.com");
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(
+      await screen.findByText("No account with this email"),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
+  });
+
   it("links to the sign-up page", () => {
-    render(<LogInForm action={vi.fn()} />);
+    render(<LogInForm action={vi.fn()} checkEmail={vi.fn()} />);
     expect(
       screen.getByRole("link", { name: "Create an account" }),
     ).toHaveAttribute("href", "/signup");

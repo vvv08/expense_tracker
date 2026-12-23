@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { BottomNav } from "./app-nav";
+import { BottomNav, SideNav } from "./app-nav";
 
 const pathname = vi.hoisted(() => ({ current: "/friends" }));
 vi.mock("next/navigation", () => ({ usePathname: () => pathname.current }));
@@ -22,5 +22,15 @@ describe("BottomNav", () => {
     expect(screen.getByRole("link", { name: "Friends" })).not.toHaveAttribute(
       "aria-current",
     );
+  });
+
+  it("nests the area's sections under the active item in the sidebar", () => {
+    pathname.current = "/trips/pending";
+    render(<SideNav sections={<p>trip sections</p>} />);
+    const tripsItem = screen.getByRole("link", { name: "Trips" }).closest("li");
+    expect(tripsItem).toHaveTextContent("trip sections");
+    expect(
+      screen.getByRole("link", { name: "Friends" }).closest("li"),
+    ).not.toHaveTextContent("trip sections");
   });
 });
