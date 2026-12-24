@@ -33,4 +33,27 @@ describe("SectionNav", () => {
       screen.getByRole("link", { name: "Participation pending, 2" }),
     ).toHaveAttribute("aria-current", "page");
   });
+
+  it("keeps a section highlighted on its sub-pages when it matches by prefix", () => {
+    render(
+      <SectionNav
+        label="Expense sections"
+        items={[
+          { href: "/trips", label: "Exact only" },
+          { href: "/trips/pen", label: "Not a path prefix", match: "prefix" },
+          { href: "/trips", label: "Prefix", match: "prefix" },
+        ]}
+      />,
+    );
+    expect(
+      screen.getByRole("link", { name: "Exact only" }),
+    ).not.toHaveAttribute("aria-current");
+    expect(
+      screen.getByRole("link", { name: "Not a path prefix" }),
+    ).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Prefix" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
 });

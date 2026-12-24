@@ -19,6 +19,11 @@ export async function TripSections({
       items={[
         { href: `/trips/${trip.id}`, label: "Overview" },
         { href: `/trips/${trip.id}/participants`, label: "Participants" },
+        {
+          href: `/trips/${trip.id}/expense`,
+          label: "Expense",
+          match: "prefix",
+        },
         { href: `/trips/${trip.id}/actions`, label: "Trip actions" },
       ]}
     />

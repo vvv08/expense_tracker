@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import {
-  answerStep,
+  createTrip,
   goToSection,
   makeFriends,
   newSignedInPage,
@@ -18,20 +18,6 @@ const TRIPS_PAGES = {
 
 async function openTripsTab(page: Page, section: keyof typeof TRIPS_PAGES) {
   await page.goto(TRIPS_PAGES[section]);
-}
-
-async function createTrip(page: Page, name: string, friends: string[]) {
-  await page.goto("/trips/new");
-  await answerStep(page, "Trip name", name);
-  for (const friend of friends) {
-    await page.getByRole("checkbox", { name: friend }).check({ force: true });
-  }
-  await page.getByRole("button", { name: "Next" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Review your answers" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Create trip" }).click();
-  await expect(page.getByRole("heading", { name })).toBeVisible();
 }
 
 /** The trip's status badge (not the sidebar's section links of the same name). */

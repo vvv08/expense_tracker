@@ -11,6 +11,8 @@ export type SectionItem = {
   label: string;
   /** Shown as a badge when given (0 included, so the number is always visible). */
   count?: number;
+  /** "prefix": also active on pages below this one (e.g. its "new" page). */
+  match?: "exact" | "prefix";
 };
 
 type SectionNavProps = {
@@ -29,8 +31,10 @@ export function SectionNav({ label, items, title }: SectionNavProps) {
         <p className="truncate px-3 pt-1 pb-1 text-sm font-semibold">{title}</p>
       ) : null}
       <ul className="grid gap-1">
-        {items.map(({ href, label: text, count }) => {
-          const active = pathname === href;
+        {items.map(({ href, label: text, count, match }) => {
+          const active =
+            pathname === href ||
+            (match === "prefix" && pathname.startsWith(`${href}/`));
           return (
             <li key={href}>
               <Link

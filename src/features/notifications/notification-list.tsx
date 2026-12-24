@@ -1,16 +1,25 @@
+import { formatPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 import { RelativeTime } from "./relative-time";
 import type { AppNotification, NotificationType } from "./types";
 
-const MESSAGES: Record<NotificationType, (trip: string) => string> = {
+const trip = (n: AppNotification) => n.tripName ?? "a trip";
+const money = (n: AppNotification) => formatPaise(n.amountPaise ?? 0);
+
+const MESSAGES: Record<NotificationType, (n: AppNotification) => string> = {
   request_received: () => "sent you a friend request",
   request_accepted: () => "accepted your friend request",
   request_rejected: () => "rejected your friend request",
-  trip_invite_received: (trip) => `invited you to ${trip}`,
-  trip_invite_accepted: (trip) => `accepted your invite to ${trip}`,
-  trip_invite_rejected: (trip) => `rejected your invite to ${trip}`,
-  trip_deleted: (trip) => `deleted ${trip}`,
+  trip_invite_received: (n) => `invited you to ${trip(n)}`,
+  trip_invite_accepted: (n) => `accepted your invite to ${trip(n)}`,
+  trip_invite_rejected: (n) => `rejected your invite to ${trip(n)}`,
+  trip_deleted: (n) => `deleted ${trip(n)}`,
+  expense_added: (n) =>
+    `added ${n.expenseDescription ?? "an expense"} in ${trip(n)}, your share ${money(n)}`,
+  expense_deleted: (n) =>
+    `deleted ${n.expenseDescription ?? "an expense"} in ${trip(n)} (your share was ${money(n)})`,
+  payment_recorded: (n) => `recorded your payment of ${money(n)} in ${trip(n)}`,
 };
 
 export function NotificationList({
@@ -45,7 +54,7 @@ export function NotificationList({
           <div className="min-w-0 flex-1">
             <p>
               <span className="font-medium">{notification.actorUsername}</span>{" "}
-              {MESSAGES[notification.type](notification.tripName ?? "a trip")}
+              {MESSAGES[notification.type](notification)}
               {!notification.read ? (
                 <span className="sr-only"> (new)</span>
               ) : null}

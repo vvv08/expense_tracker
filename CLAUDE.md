@@ -12,7 +12,7 @@ Next.js (App Router) · TypeScript (strict) · Supabase (PostgreSQL database, Au
 - Friends sections: Add friends (search: partial username, exact email/phone; `/friends`), Friends (Info, Remove), Request pending, Requests sent
 - In-app notifications: request received, accepted, rejected (shown on page load, not live)
 - Trips sections: Create trip, Ongoing (`/trips`), Participation pending, Trip requests, Completed. A trip: Overview, Participants, Trip actions. Trips: create (name + friends), trip requests (accept/reject), Participation pending → Ongoing (all answered) → Completed (creator); creator can cancel invites and delete non-completed trips
-- Expenses come later inside Trips; currency INR (₹) only
+- Trip Expense (own nav level): Categories, Payment modes (any member, before completed), My expenses (add while ongoing: individual / group incl. payer / paid on behalf; delete own), Overall expense (shared report, balances, receiver records payments). INR (₹) only
 
 <!-- Update this list as features are added or the scope changes -->
 
@@ -37,7 +37,7 @@ Next.js (App Router) · TypeScript (strict) · Supabase (PostgreSQL database, Au
 - Search before writing: reuse existing components, helpers and schemas. No duplicate logic.
 - Every form is a `FormWizard` (`src/components/shared/`): one question per step, Step n of N, Back keeps answers, Next checks format then server (e.g. taken), Enter does nothing, Review step before submit (not on Log in).
 - Areas with sub-sections use `SectionNav`: nested under the active item in the desktop sidebar via the `@sections` parallel route (mirror every new route there), and in a right-side `SectionsDrawer` (`SectionPageHeading`) on phones and tablets.
-- Every search uses `InstantSearch` (`src/components/shared/`): 2+ characters, 0.3 s pause, no Search button, never in the URL, cleared on refresh and when leaving the page.
+- Every search uses `InstantSearch` (`src/components/shared/`): 2+ characters, 0.3 s pause, no Search button, never in the URL, cleared on refresh and when leaving the page. Exception: the expense wizard's participant filter narrows the on-screen list from 1 character.
 - Server Components by default; `"use client"` only when interactivity needs it.
 - All writes go through Server Actions validated with a Zod schema shared with the form.
 - Every table has Row Level Security: a user sees and changes only their own rows.
@@ -61,6 +61,7 @@ Next.js (App Router) · TypeScript (strict) · Supabase (PostgreSQL database, Au
 - Node ≥ 22.22 (`.nvmrc` pins 26, installed via Homebrew); older 22.x crashes Vitest via jsdom/undici.
 - Next.js 16: read `node_modules/next/dist/docs/` before using Next APIs (see `AGENTS.md`). Cache Components is on.
 - No Docker, no local Supabase stack, CLI not linked. Migrations deploy through Supabase's GitHub integration: merging to `main` applies new files in `supabase/migrations/` to the hosted project. Never change the schema in the dashboard.
+- Expenses: "today" is India time (IST); another member's individual expenses are never visible to anyone else; balance = paid − share + payments sent − received; equal split, leftover paise to the first usernames alphabetically.
 - Accepted friends can see each other's email and phone, only via the Info popup (`get_friend_info`).
 - Profiles, requests and notifications are readable only by their owners. Other users' usernames come only from `security definer` RPCs in the migration, which never return email or phone. Writes go through those RPCs too.
 - Inactivity logout: `src/proxy.ts` signs out when the 6 h `last_active` cookie is gone; `IdleLogout` handles open tabs.

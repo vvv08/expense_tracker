@@ -147,3 +147,18 @@ export function visibleText(
 ) {
   return page.getByText(text, options).filter({ visible: true });
 }
+
+/** Creates a trip through the wizard and waits for its page. */
+export async function createTrip(page: Page, name: string, friends: string[]) {
+  await page.goto("/trips/new");
+  await answerStep(page, "Trip name", name);
+  for (const friend of friends) {
+    await page.getByRole("checkbox", { name: friend }).check({ force: true });
+  }
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Review your answers" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Create trip" }).click();
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+}

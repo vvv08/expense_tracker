@@ -7,6 +7,8 @@ type NotificationRow = {
   type: NotificationType;
   actor_username: string;
   trip_name: string | null;
+  expense_description: string | null;
+  amount_paise: number | null;
   created_at: string;
   read_at: string | null;
 };
@@ -20,6 +22,8 @@ export async function getNotifications(): Promise<AppNotification[]> {
     type: row.type,
     actorUsername: row.actor_username,
     tripName: row.trip_name,
+    expenseDescription: row.expense_description,
+    amountPaise: row.amount_paise,
     createdAt: row.created_at,
     read: row.read_at !== null,
   }));

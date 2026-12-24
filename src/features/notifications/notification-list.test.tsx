@@ -4,7 +4,13 @@ import { describe, expect, it } from "vitest";
 import { NotificationList } from "./notification-list";
 import type { AppNotification } from "./types";
 
-const base = { createdAt: "2026-12-20T10:00:00Z", read: true, tripName: null };
+const base = {
+  createdAt: "2026-12-20T10:00:00Z",
+  read: true,
+  tripName: null,
+  expenseDescription: null,
+  amountPaise: null,
+};
 
 function note(
   n: Partial<AppNotification> &
@@ -74,6 +80,48 @@ describe("NotificationList", () => {
     expect(items[1]).toHaveTextContent("bob accepted your invite to Goa");
     expect(items[2]).toHaveTextContent("carol rejected your invite to Goa");
     expect(items[3]).toHaveTextContent("asha deleted Manali");
+  });
+
+  it("describes expense notifications with the share or payment", () => {
+    render(
+      <NotificationList
+        notifications={[
+          note({
+            id: "1",
+            type: "expense_added",
+            actorUsername: "asha",
+            tripName: "Goa",
+            expenseDescription: "Dinner",
+            amountPaise: 33333,
+          }),
+          note({
+            id: "2",
+            type: "expense_deleted",
+            actorUsername: "asha",
+            tripName: "Goa",
+            expenseDescription: "Dinner",
+            amountPaise: 33333,
+          }),
+          note({
+            id: "3",
+            type: "payment_recorded",
+            actorUsername: "bob",
+            tripName: "Goa",
+            amountPaise: 50000,
+          }),
+        ]}
+      />,
+    );
+    const items = screen.getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent(
+      "asha added Dinner in Goa, your share ₹333.33",
+    );
+    expect(items[1]).toHaveTextContent(
+      "asha deleted Dinner in Goa (your share was ₹333.33)",
+    );
+    expect(items[2]).toHaveTextContent(
+      "bob recorded your payment of ₹500.00 in Goa",
+    );
   });
 
   it("shows an empty state", () => {
