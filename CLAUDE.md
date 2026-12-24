@@ -37,6 +37,7 @@ Next.js (App Router) · TypeScript (strict) · Supabase (PostgreSQL database, Au
 - Search before writing: reuse existing components, helpers and schemas. No duplicate logic.
 - Every form is a `FormWizard` (`src/components/shared/`): one question per step, Step n of N, Back keeps answers, Next checks format then server (e.g. taken), Enter does nothing, Review step before submit (not on Log in).
 - Areas with sub-sections use `SectionNav`: nested under the active item in the desktop sidebar via the `@sections` parallel route (mirror every new route there), and in a right-side `SectionsDrawer` (`SectionPageHeading`) on phones and tablets.
+- Every table uses `PaginatedTable` and every list that can grow uses `PaginatedList` (or `usePagination` + `PaginationControls`): 10 / 20 / 50 rows (default 10, per list, resets on leave or refresh), Previous / Next with "1–10 of N", hidden at 10 or fewer, not in the URL.
 - Every search uses `InstantSearch` (`src/components/shared/`): 2+ characters, 0.3 s pause, no Search button, never in the URL, cleared on refresh and when leaving the page. Exception: the expense wizard's participant filter narrows the on-screen list from 1 character.
 - Server Components by default; `"use client"` only when interactivity needs it.
 - All writes go through Server Actions validated with a Zod schema shared with the form.

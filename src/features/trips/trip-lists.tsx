@@ -1,3 +1,5 @@
+import { PaginatedList } from "@/components/shared/paginated-list";
+
 import { TripCard } from "./trip-card";
 import { TripRequestCard } from "./trip-request-card";
 import type { TripRequest, TripSummary } from "./types";
@@ -19,21 +21,25 @@ export function TripList({
 }) {
   if (trips.length === 0) return <Empty>{empty}</Empty>;
   return (
-    <ul className="bg-card divide-y rounded-xl border px-4">
-      {trips.map((trip) => (
+    <PaginatedList
+      label="Trips"
+      className="bg-card divide-y rounded-xl border px-4"
+      items={trips.map((trip) => (
         <TripCard key={trip.id} trip={trip} />
       ))}
-    </ul>
+    />
   );
 }
 
 export function TripRequestList({ requests }: { requests: TripRequest[] }) {
   if (requests.length === 0) return <Empty>No trip requests.</Empty>;
   return (
-    <ul className="bg-card divide-y rounded-xl border px-4">
-      {requests.map((request) => (
+    <PaginatedList
+      label="Trip requests"
+      className="bg-card divide-y rounded-xl border px-4"
+      items={requests.map((request) => (
         <TripRequestCard key={request.id} request={request} />
       ))}
-    </ul>
+    />
   );
 }

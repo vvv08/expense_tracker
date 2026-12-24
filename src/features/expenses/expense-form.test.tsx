@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -153,5 +153,50 @@ describe("ExpenseForm", () => {
       "href",
       "/trips/00000000-0000-4000-8000-0000000000aa/expense/categories/new",
     );
+  });
+
+  it("pages a long split list, with the filter and All covering everyone", async () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      userId: `00000000-0000-4000-8000-1000000000${String(i).padStart(2, "0")}`,
+      username: `friend${String(i + 1).padStart(2, "0")}`,
+      isMe: false,
+    }));
+    const action = vi.fn().mockResolvedValue({ ok: true });
+    render(
+      <ExpenseForm
+        setup={setup({
+          members: [{ userId: ME, username: "asha", isMe: true }, ...many],
+        })}
+        action={action}
+      />,
+    );
+    await fillUntilType(/^Group expense/);
+
+    expect(await screen.findByText("1–10 of 12")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("checkbox", { name: "friend11" }),
+    ).not.toBeInTheDocument();
+    const pager = screen.getByRole("navigation", {
+      name: "Participants pages",
+    });
+    await userEvent.click(within(pager).getByRole("button", { name: "Next" }));
+    expect(
+      screen.getByRole("checkbox", { name: "friend11" }),
+    ).toBeInTheDocument();
+
+    // Filtering goes back to page 1 of the matches (friend10–12 fit on one page).
+    await userEvent.type(
+      screen.getByRole("searchbox", { name: "Filter participants" }),
+      "friend1",
+    );
+    expect(
+      screen.getAllByRole("checkbox", { name: /^friend1\d$/ }),
+    ).toHaveLength(3);
+    expect(
+      screen.queryByRole("navigation", { name: "Participants pages" }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "All" }));
+    expect(screen.getByText("12 selected")).toBeInTheDocument();
   });
 });

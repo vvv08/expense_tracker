@@ -5,6 +5,7 @@ import { ConfirmButton } from "@/components/shared/confirm-button";
 import { Badge } from "@/components/ui/badge";
 import { formatDay, formatPaise } from "@/lib/money";
 import { useAction } from "@/lib/use-action";
+import { PaginatedList } from "@/components/shared/paginated-list";
 
 import { deleteExpense } from "./actions";
 import { KIND_LABELS } from "./schemas";
@@ -30,15 +31,17 @@ export function MyExpenseList({ expenses, canDelete }: MyExpenseListProps) {
           You haven&apos;t added any expenses yet.
         </p>
       ) : (
-        <ul className="bg-card divide-y rounded-xl border px-4">
-          {expenses.map((expense) => (
+        <PaginatedList
+          label="My expenses"
+          className="bg-card divide-y rounded-xl border px-4"
+          items={expenses.map((expense) => (
             <ExpenseRow
               key={expense.id}
               expense={expense}
               canDelete={canDelete}
             />
           ))}
-        </ul>
+        />
       )}
     </div>
   );

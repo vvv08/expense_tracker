@@ -1,4 +1,5 @@
 import { PersonRow } from "@/components/shared/person-row";
+import { PaginatedList } from "@/components/shared/paginated-list";
 
 import { RequestActions } from "./request-actions";
 import type { SearchResult } from "./types";
@@ -31,8 +32,11 @@ export function SearchResults({
           No users found. Email and phone must be typed in full.
         </p>
       ) : (
-        <ul className="divide-y">
-          {results.map((result) => (
+        <PaginatedList
+          label="Search results"
+          className="divide-y"
+          resetKey={query}
+          items={results.map((result) => (
             <PersonRow key={result.userId} username={result.username}>
               <RequestActions
                 username={result.username}
@@ -43,7 +47,7 @@ export function SearchResults({
               />
             </PersonRow>
           ))}
-        </ul>
+        />
       )}
     </section>
   );

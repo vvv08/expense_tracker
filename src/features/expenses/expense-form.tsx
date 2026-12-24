@@ -7,6 +7,8 @@ import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { FormField } from "@/components/shared/form-field";
+import { PaginationControls } from "@/components/shared/pagination-controls";
+import { usePagination } from "@/components/shared/use-pagination";
 import { UserInitial } from "@/components/shared/person-row";
 import {
   FormWizard,
@@ -81,6 +83,8 @@ export function ExpenseForm({ setup, action }: ExpenseFormProps) {
   const shown = others.filter((m) =>
     m.username.toLowerCase().includes(filter.trim().toLowerCase()),
   );
+  // The split list pages the filtered people; new filter text goes back to page 1.
+  const splitPages = usePagination(shown.length, filter);
   const allChosen =
     others.length > 0 && others.every((m) => participantIds.includes(m.userId));
   const nameOf = (list: { id: string; name: string }[], id: string) =>
@@ -274,32 +278,38 @@ export function ExpenseForm({ setup, action }: ExpenseFormProps) {
                           <CheckMark checked={allChosen} />
                         </label>
                       </li>
-                      {shown.map((m) => {
-                        const checked = participantIds.includes(m.userId);
-                        return (
-                          <li key={m.userId}>
-                            <label className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2">
-                              <input
-                                type="checkbox"
-                                className="peer sr-only"
-                                checked={checked}
-                                onChange={() => toggle(m.userId)}
-                              />
-                              <UserInitial username={m.username} />
-                              <span className="min-w-0 flex-1 truncate font-medium">
-                                {m.username}
-                              </span>
-                              <CheckMark checked={checked} />
-                            </label>
-                          </li>
-                        );
-                      })}
+                      {shown
+                        .slice(splitPages.start, splitPages.end)
+                        .map((m) => {
+                          const checked = participantIds.includes(m.userId);
+                          return (
+                            <li key={m.userId}>
+                              <label className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2">
+                                <input
+                                  type="checkbox"
+                                  className="peer sr-only"
+                                  checked={checked}
+                                  onChange={() => toggle(m.userId)}
+                                />
+                                <UserInitial username={m.username} />
+                                <span className="min-w-0 flex-1 truncate font-medium">
+                                  {m.username}
+                                </span>
+                                <CheckMark checked={checked} />
+                              </label>
+                            </li>
+                          );
+                        })}
                       {shown.length === 0 ? (
                         <li className="text-muted-foreground px-4 py-4 text-sm">
                           No participant matches “{filter}”.
                         </li>
                       ) : null}
                     </ul>
+                    <PaginationControls
+                      pagination={splitPages}
+                      label="Participants"
+                    />
                   </>
                 )}
                 {errors.participantIds?.message ? (

@@ -2,6 +2,8 @@
 
 import { Check } from "lucide-react";
 
+import { PaginationControls } from "@/components/shared/pagination-controls";
+import { usePagination } from "@/components/shared/use-pagination";
 import { cn } from "@/lib/utils";
 
 export type Choice = { value: string; label: string; description?: string };
@@ -15,7 +17,7 @@ type ChoiceListProps = {
   error?: string;
 };
 
-/** One-of-many choice as large tappable rows (radio buttons). */
+/** One-of-many choice as large tappable rows (radio buttons), paged when long. */
 export function ChoiceList({
   legend,
   name,
@@ -24,6 +26,8 @@ export function ChoiceList({
   onChange,
   error,
 }: ChoiceListProps) {
+  const pagination = usePagination(choices.length);
+
   return (
     <fieldset
       className="grid gap-2"
@@ -31,7 +35,7 @@ export function ChoiceList({
     >
       <legend className="mb-2 text-sm font-medium">{legend}</legend>
       <ul className="bg-card divide-y rounded-xl border">
-        {choices.map((choice) => {
+        {choices.slice(pagination.start, pagination.end).map((choice) => {
           const checked = choice.value === value;
           return (
             <li key={choice.value}>
@@ -68,6 +72,7 @@ export function ChoiceList({
           );
         })}
       </ul>
+      <PaginationControls pagination={pagination} label={legend} />
       {error ? (
         <p id={`${name}-error`} className="text-destructive text-sm">
           {error}

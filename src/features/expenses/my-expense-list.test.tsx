@@ -73,4 +73,17 @@ describe("MyExpenseList", () => {
       screen.queryByRole("button", { name: /Delete/ }),
     ).not.toBeInTheDocument();
   });
+
+  it("totals every expense even when the list is paged", () => {
+    const many: MyExpense[] = Array.from({ length: 12 }, (_, i) => ({
+      ...expenses[2]!,
+      id: `m${i}`,
+      description: `Snack ${i + 1}`,
+      amountPaise: 1000,
+    }));
+    render(<MyExpenseList expenses={many} canDelete={false} />);
+    expect(screen.getByText("₹120.00")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(10);
+    expect(screen.getByText("1–10 of 12")).toBeInTheDocument();
+  });
 });

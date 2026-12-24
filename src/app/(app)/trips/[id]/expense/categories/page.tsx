@@ -24,7 +24,11 @@ export default function Page({
               Add category
             </ActionLink>
           )}
-          <NamedList items={setup.categories} empty="No categories yet." />
+          <NamedList
+            label="Categories"
+            items={setup.categories}
+            empty="No categories yet."
+          />
         </>
       )}
     </ExpensePage>

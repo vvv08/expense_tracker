@@ -1,5 +1,6 @@
 import { formatPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { PaginatedList } from "@/components/shared/paginated-list";
 
 import { RelativeTime } from "./relative-time";
 import type { AppNotification, NotificationType } from "./types";
@@ -35,8 +36,10 @@ export function NotificationList({
     );
   }
   return (
-    <ul className="bg-card divide-y rounded-xl border">
-      {notifications.map((notification) => (
+    <PaginatedList
+      label="Notifications"
+      className="bg-card divide-y rounded-xl border"
+      items={notifications.map((notification) => (
         <li
           key={notification.id}
           className={cn(
@@ -65,6 +68,6 @@ export function NotificationList({
           </div>
         </li>
       ))}
-    </ul>
+    />
   );
 }

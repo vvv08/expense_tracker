@@ -26,7 +26,11 @@ export default function Page({
               Add payment mode
             </ActionLink>
           )}
-          <NamedList items={setup.paymentModes} empty="No payment modes yet." />
+          <NamedList
+            label="Payment modes"
+            items={setup.paymentModes}
+            empty="No payment modes yet."
+          />
         </>
       )}
     </ExpensePage>

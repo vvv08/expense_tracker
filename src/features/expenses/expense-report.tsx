@@ -3,6 +3,8 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { formatPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { PaginatedTable } from "@/components/shared/paginated-table";
+import { PaginatedList } from "@/components/shared/paginated-list";
 
 import { suggestPayments } from "./settle";
 import type { ExpenseReport as Report } from "./types";
@@ -68,64 +70,60 @@ export function ExpenseReport({
         {report.categories.length === 0 ? (
           <p className="text-muted-foreground text-sm">No categories yet.</p>
         ) : (
-          <div className="bg-card overflow-x-auto rounded-xl border">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b">
-                  <th className="text-muted-foreground px-3 py-2 text-left text-xs font-medium">
-                    Category
-                  </th>
-                  <th className={headCell}>Shared</th>
-                  <th className={headCell}>Incl. yours</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {report.categories.map((c) => (
-                  <tr key={c.name}>
-                    <td className="px-3 py-2">{c.name}</td>
-                    <td className={cell}>{formatPaise(c.shared)}</td>
-                    <td className={cell}>{formatPaise(c.withMine)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <PaginatedTable
+            label="Categories"
+            head={
+              <tr className="border-b">
+                <th className="text-muted-foreground px-3 py-2 text-left text-xs font-medium">
+                  Category
+                </th>
+                <th className={headCell}>Shared</th>
+                <th className={headCell}>Incl. yours</th>
+              </tr>
+            }
+            rows={report.categories.map((c) => (
+              <tr key={c.name}>
+                <td className="px-3 py-2">{c.name}</td>
+                <td className={cell}>{formatPaise(c.shared)}</td>
+                <td className={cell}>{formatPaise(c.withMine)}</td>
+              </tr>
+            ))}
+          />
         )}
       </Section>
 
       <Section title="By participant">
-        <div className="bg-card overflow-x-auto rounded-xl border">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b">
-                <th className="text-muted-foreground px-3 py-2 text-left text-xs font-medium">
-                  Participant
-                </th>
-                <th className={headCell}>Paid</th>
-                <th className={headCell}>Share</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {report.participants.map((p) => (
-                <tr key={p.userId}>
-                  <td className="px-3 py-2">
-                    {p.isMe ? `${p.username} (you)` : p.username}
-                  </td>
-                  <td className={cell}>{formatPaise(p.paid)}</td>
-                  <td className={cell}>{formatPaise(p.share)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <PaginatedTable
+          label="Participants"
+          head={
+            <tr className="border-b">
+              <th className="text-muted-foreground px-3 py-2 text-left text-xs font-medium">
+                Participant
+              </th>
+              <th className={headCell}>Paid</th>
+              <th className={headCell}>Share</th>
+            </tr>
+          }
+          rows={report.participants.map((p) => (
+            <tr key={p.userId}>
+              <td className="px-3 py-2">
+                {p.isMe ? `${p.username} (you)` : p.username}
+              </td>
+              <td className={cell}>{formatPaise(p.paid)}</td>
+              <td className={cell}>{formatPaise(p.share)}</td>
+            </tr>
+          ))}
+        />
         <p className="text-muted-foreground text-xs">
           Share is what the trip is costing each person.
         </p>
       </Section>
 
       <Section title="Balances">
-        <ul className="bg-card divide-y rounded-xl border px-4">
-          {report.participants.map((p) => (
+        <PaginatedList
+          label="Balances"
+          className="bg-card divide-y rounded-xl border px-4"
+          items={report.participants.map((p) => (
             <li
               key={p.userId}
               className="flex min-h-11 items-center justify-between gap-3 py-2 text-sm"
@@ -146,20 +144,23 @@ export function ExpenseReport({
               </span>
             </li>
           ))}
-        </ul>
+        />
         <h3 className="mt-2 text-sm font-medium">Suggested payments</h3>
         {payments.length === 0 ? (
           <p className="text-muted-foreground text-sm">
             Everyone is settled up.
           </p>
         ) : (
-          <ul aria-label="Suggested payments" className="grid gap-1 text-sm">
-            {payments.map((p) => (
+          <PaginatedList
+            label="Suggested payments"
+            listLabel="Suggested payments"
+            className="grid gap-1 text-sm"
+            items={payments.map((p) => (
               <li key={`${p.from}-${p.to}`}>
                 {p.from} pays {p.to} {formatPaise(p.amount)}
               </li>
             ))}
-          </ul>
+          />
         )}
         {recordPaymentHref ? (
           <Link

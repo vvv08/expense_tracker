@@ -1,4 +1,5 @@
 import { PersonRow } from "@/components/shared/person-row";
+import { PaginatedList } from "@/components/shared/paginated-list";
 
 import { FriendInfoButton } from "./friend-info-button";
 import { RequestActions } from "./request-actions";
@@ -24,8 +25,10 @@ export function FriendEntryList({
     );
   }
   return (
-    <ul className="bg-card divide-y rounded-xl border px-4">
-      {entries.map((entry) => (
+    <PaginatedList
+      label="People"
+      className="bg-card divide-y rounded-xl border px-4"
+      items={entries.map((entry) => (
         <PersonRow key={entry.requestId} username={entry.username}>
           {relationship === "friend" ? (
             <FriendInfoButton userId={entry.userId} username={entry.username} />
@@ -38,6 +41,6 @@ export function FriendEntryList({
           />
         </PersonRow>
       ))}
-    </ul>
+    />
   );
 }
