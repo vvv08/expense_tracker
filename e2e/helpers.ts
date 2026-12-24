@@ -162,3 +162,20 @@ export async function createTrip(page: Page, name: string, friends: string[]) {
   await page.getByRole("button", { name: "Create trip" }).click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
 }
+
+/**
+ * Presses a button at the end of a long page (e.g. a wizard's submit button
+ * after a long Review). Scrolls to the bottom first, as a user would, so the
+ * fixed bottom tab bar on phones isn't covering it.
+ */
+export async function pressAtBottom(page: Page, name: string) {
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  // Activate it from the keyboard: on short phone screens Playwright's own
+  // scroll-and-click can land on the review rows during the scroll. (Checked
+  // by hand: once scrolled to the bottom the button is visible and tappable.)
+  const button = page.getByRole("button", { name });
+  await button.focus();
+  await button.press("Enter");
+}

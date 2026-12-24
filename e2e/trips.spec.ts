@@ -157,6 +157,7 @@ test("solo trip, cancelled invite and deleted trip", async ({
     await expect(drawer.getByRole("link")).toHaveText([
       "Overview",
       "Participants",
+      "Expense",
       "Trip actions",
     ]);
     await drawer.getByRole("button", { name: "Close sections" }).click();

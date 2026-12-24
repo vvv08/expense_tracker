@@ -7,6 +7,7 @@ import {
   makeFriends,
   newSignedInPage,
   newUser,
+  pressAtBottom,
   visibleText,
 } from "./helpers";
 
@@ -65,7 +66,7 @@ async function addExpense(page: Page, e: NewExpense) {
   await expect(
     page.getByRole("heading", { name: "Review your answers" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Add expense" }).click();
+  await pressAtBottom(page, "Add expense");
   await expect(
     page.getByRole("heading", { level: 1, name: "My expenses" }),
   ).toBeVisible();
