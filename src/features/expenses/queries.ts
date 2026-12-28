@@ -3,7 +3,12 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
 import { EXPENSE_KINDS } from "./schemas";
-import type { ExpenseReport, ExpenseSetup, MyExpense } from "./types";
+import type {
+  CategoryDetails,
+  ExpenseReport,
+  ExpenseSetup,
+  MyExpense,
+} from "./types";
 
 const named = z.object({
   id: z.string(),
@@ -48,7 +53,12 @@ const reportSchema = z
     my_individual_total: z.number(),
     my_total: z.number(),
     categories: z.array(
-      z.object({ name: z.string(), shared: z.number(), with_mine: z.number() }),
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        shared: z.number(),
+        with_mine: z.number(),
+      }),
     ),
     participants: z.array(
       z.object({
@@ -127,6 +137,7 @@ export async function getExpenseReport(
     myIndividualTotal: report.my_individual_total,
     myTotal: report.my_total,
     categories: report.categories.map((c) => ({
+      id: c.id,
       name: c.name,
       shared: c.shared,
       withMine: c.with_mine,
@@ -138,6 +149,61 @@ export async function getExpenseReport(
       paid: p.paid,
       share: p.share,
       balance: p.balance,
+    })),
+  };
+}
+
+const categoryDetailsSchema = z
+  .object({
+    name: z.string(),
+    shared_total: z.number(),
+    with_mine: z.number(),
+    expenses: z.array(
+      z.object({
+        id: z.string(),
+        description: z.string(),
+        spent_on: z.string(),
+        amount_paise: z.number(),
+        kind: z.enum(EXPENSE_KINDS),
+        payment_mode: z.string(),
+        paid_by: z.string(),
+        is_mine: z.boolean(),
+        my_share: z.number(),
+        split_with: z.array(z.string()),
+      }),
+    ),
+  })
+  .nullable();
+
+/** Shared expenses in a category plus the viewer's own individual ones; null if not visible. */
+export async function getCategoryExpenses(
+  tripId: string,
+  categoryId: string,
+): Promise<CategoryDetails | null> {
+  if (!z.uuid().safeParse(categoryId).success) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_category_expenses", {
+    p_trip_id: tripId,
+    p_category_id: categoryId,
+  });
+  if (error) throw new Error("Could not load this category");
+  const details = categoryDetailsSchema.parse(data ?? null);
+  if (!details) return null;
+  return {
+    name: details.name,
+    sharedTotal: details.shared_total,
+    withMine: details.with_mine,
+    expenses: details.expenses.map((e) => ({
+      id: e.id,
+      description: e.description,
+      spentOn: e.spent_on,
+      amountPaise: e.amount_paise,
+      kind: e.kind,
+      paymentMode: e.payment_mode,
+      paidBy: e.paid_by,
+      isMine: e.is_mine,
+      myShare: e.my_share,
+      splitWith: e.split_with,
     })),
   };
 }

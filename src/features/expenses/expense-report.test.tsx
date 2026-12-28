@@ -9,8 +9,8 @@ const report: Report = {
   myIndividualTotal: 5000,
   myTotal: 25000,
   categories: [
-    { name: "Food", shared: 30000, withMine: 35000 },
-    { name: "Travel", shared: 10000, withMine: 10000 },
+    { id: "cat-food", name: "Food", shared: 30000, withMine: 35000 },
+    { id: "cat-travel", name: "Travel", shared: 10000, withMine: 10000 },
   ],
   participants: [
     {
@@ -94,5 +94,20 @@ describe("ExpenseReport", () => {
     expect(
       screen.queryByRole("link", { name: "Record a payment" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("links each category to its details page", () => {
+    render(
+      <ExpenseReport
+        report={report}
+        categoryHref={(id) => `/trips/t/expense/by-category/${id}`}
+      />,
+    );
+    expect(
+      screen.getByRole("link", { name: "Details for Food" }),
+    ).toHaveAttribute("href", "/trips/t/expense/by-category/cat-food");
+    expect(
+      screen.getByRole("link", { name: "Details for Travel" }),
+    ).toHaveAttribute("href", "/trips/t/expense/by-category/cat-travel");
   });
 });

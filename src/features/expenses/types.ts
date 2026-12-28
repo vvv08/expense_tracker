@@ -29,7 +29,7 @@ export type ExpenseReport = {
   sharedTotal: number;
   myIndividualTotal: number;
   myTotal: number;
-  categories: { name: string; shared: number; withMine: number }[];
+  categories: { id: string; name: string; shared: number; withMine: number }[];
   participants: {
     userId: string;
     username: string;
@@ -38,4 +38,25 @@ export type ExpenseReport = {
     share: number;
     balance: number;
   }[];
+};
+
+export type CategoryExpense = {
+  id: string;
+  description: string;
+  spentOn: string;
+  amountPaise: number;
+  kind: ExpenseKind;
+  paymentMode: string;
+  paidBy: string;
+  isMine: boolean;
+  myShare: number;
+  /** Everyone holding a share, by username. */
+  splitWith: string[];
+};
+
+export type CategoryDetails = {
+  name: string;
+  sharedTotal: number;
+  withMine: number;
+  expenses: CategoryExpense[];
 };

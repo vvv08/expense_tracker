@@ -203,6 +203,38 @@ test("categories, payment modes, three kinds of expense, report, settling up and
       .getByRole("row", { name: /Food/ }),
   ).toContainText("₹400.00₹400.00");
 
+  // Category details: Carol sees every shared Food expense plus her own individual one.
+  await main(c).getByRole("link", { name: "Details for Food" }).click();
+  await expect(
+    c.getByRole("heading", { level: 1, name: "Food" }),
+  ).toBeVisible();
+  await expect(main(c).getByText("₹450.00")).toBeVisible();
+  const rowFor = (page: Page, description: string) =>
+    main(page).getByRole("listitem").filter({ hasText: description });
+  await expect(rowFor(c, "Dinner")).toContainText("Your share ₹100.00");
+  await expect(rowFor(c, "Dinner")).toContainText(`Paid by ${alice.username}`);
+  await expect(rowFor(c, "Taxi")).toContainText("Your share ₹100.00");
+  await expect(rowFor(c, "Souvenir")).toContainText("Yours (individual)");
+
+  // Alice's details for Food never show Carol's individual expense.
+  await main(a).getByRole("link", { name: "Details for Food" }).click();
+  await expect(
+    a.getByRole("heading", { level: 1, name: "Food" }),
+  ).toBeVisible();
+  await expect(rowFor(a, "Dinner")).toContainText("Paid by You");
+  await expect(rowFor(a, "Taxi")).toContainText("Your share ₹0.00");
+  await expect(rowFor(a, "Souvenir")).toHaveCount(0);
+
+  // Carol deletes her individual Souvenir from the details page.
+  await main(c).getByRole("button", { name: "Delete Souvenir" }).click();
+  await c
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Delete expense" })
+    .click();
+  await expect(rowFor(c, "Souvenir")).toHaveCount(0);
+  await expect(main(c).getByText("₹450.00")).toHaveCount(0);
+  await a.goto(`${tripUrl}/expense`);
+
   // Alice records that Carol paid her ₹200: everyone is settled and Carol is told.
   await main(a).getByRole("link", { name: "Record a payment" }).click();
   await a.getByRole("radio", { name: carol.username }).check({ force: true });

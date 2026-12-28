@@ -13,7 +13,8 @@ import type { ExpenseSetup } from "./types";
 
 type ExpensePageProps = {
   params: Promise<{ id: string }>;
-  title: string;
+  /** Page heading; a function when it depends on the trip's data (e.g. a category name). */
+  title: string | ((setup: ExpenseSetup) => string | Promise<string>);
   /** Defaults to "‹ {trip name}" back to the trip. */
   back?: { href: (tripId: string) => string; label: string };
   children: (setup: ExpenseSetup) => ReactNode | Promise<ReactNode>;
@@ -23,6 +24,7 @@ async function Content({ params, title, back, children }: ExpensePageProps) {
   const { id } = await params;
   const setup = await getExpenseSetup(id);
   if (!setup) notFound();
+  const heading = typeof title === "function" ? await title(setup) : title;
   return (
     <>
       <TripBackLink
@@ -30,7 +32,7 @@ async function Content({ params, title, back, children }: ExpensePageProps) {
         label={back ? back.label : setup.tripName}
       />
       <SectionPageHeading
-        title={title}
+        title={heading}
         drawerTitle="Expense"
         sections={<ExpenseSections tripId={setup.tripId} showTitle={false} />}
       />

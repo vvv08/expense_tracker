@@ -19,6 +19,9 @@ export default function OverallExpensePage({
         return (
           <ExpenseReport
             report={report}
+            categoryHref={(categoryId) =>
+              `/trips/${setup.tripId}/expense/by-category/${categoryId}`
+            }
             recordPaymentHref={
               canRecord
                 ? `/trips/${setup.tripId}/expense/payments/new`

@@ -56,4 +56,27 @@ describe("SectionNav", () => {
       "page",
     );
   });
+
+  it("also highlights an item on its extra paths", () => {
+    render(
+      <SectionNav
+        label="Expense sections"
+        items={[
+          {
+            href: "/trips/t/expense",
+            label: "Overall expense",
+            activeOn: ["/trips"],
+          },
+          { href: "/elsewhere", label: "Elsewhere", activeOn: ["/trip"] },
+        ]}
+      />,
+    );
+    // The mocked pathname is /trips/pending.
+    expect(
+      screen.getByRole("link", { name: "Overall expense" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Elsewhere" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
 });

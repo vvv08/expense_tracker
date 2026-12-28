@@ -26,7 +26,11 @@ export async function ExpenseSections({
           match: "prefix",
         },
         { href: `${base}/mine`, label: "My expenses", match: "prefix" },
-        { href: base, label: "Overall expense" },
+        {
+          href: base,
+          label: "Overall expense",
+          activeOn: [`${base}/by-category`],
+        },
       ]}
     />
   );

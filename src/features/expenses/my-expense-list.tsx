@@ -1,13 +1,10 @@
 "use client";
 
-import { ActionError } from "@/components/shared/action-error";
-import { ConfirmButton } from "@/components/shared/confirm-button";
 import { Badge } from "@/components/ui/badge";
 import { formatDay, formatPaise } from "@/lib/money";
-import { useAction } from "@/lib/use-action";
 import { PaginatedList } from "@/components/shared/paginated-list";
 
-import { deleteExpense } from "./actions";
+import { ExpenseDeleteButton } from "./expense-delete-button";
 import { KIND_LABELS } from "./schemas";
 import type { MyExpense } from "./types";
 
@@ -54,7 +51,6 @@ function ExpenseRow({
   expense: MyExpense;
   canDelete: boolean;
 }) {
-  const { isPending, error, run } = useAction();
   const people =
     expense.kind === "group"
       ? ["You", ...expense.splitWith]
@@ -85,30 +81,13 @@ function ExpenseRow({
           </span>
         ) : null}
         {canDelete ? (
-          <span className="ml-auto">
-            <ConfirmButton
-              title={`Delete ${expense.description}?`}
-              description={
-                people.length > 0
-                  ? "Everyone in the split will be told it was deleted. This can't be undone."
-                  : "This can't be undone."
-              }
-              confirmLabel="Delete expense"
-              cancelLabel="Keep"
-              destructive
-              onConfirm={() => run(() => deleteExpense(expense.id))}
-              triggerProps={{
-                className: "h-10 px-3 text-destructive",
-                disabled: isPending,
-                "aria-label": `Delete ${expense.description}`,
-              }}
-            >
-              Delete
-            </ConfirmButton>
-          </span>
+          <ExpenseDeleteButton
+            expenseId={expense.id}
+            description={expense.description}
+            shared={people.length > 0}
+          />
         ) : null}
       </div>
-      <ActionError error={error} />
     </li>
   );
 }

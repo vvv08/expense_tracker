@@ -13,6 +13,8 @@ export type SectionItem = {
   count?: number;
   /** "prefix": also active on pages below this one (e.g. its "new" page). */
   match?: "exact" | "prefix";
+  /** Extra path prefixes where this item also counts as current (e.g. its detail pages). */
+  activeOn?: string[];
 };
 
 type SectionNavProps = {
@@ -31,10 +33,13 @@ export function SectionNav({ label, items, title }: SectionNavProps) {
         <p className="truncate px-3 pt-1 pb-1 text-sm font-semibold">{title}</p>
       ) : null}
       <ul className="grid gap-1">
-        {items.map(({ href, label: text, count, match }) => {
+        {items.map(({ href, label: text, count, match, activeOn }) => {
           const active =
             pathname === href ||
-            (match === "prefix" && pathname.startsWith(`${href}/`));
+            (match === "prefix" && pathname.startsWith(`${href}/`)) ||
+            (activeOn ?? []).some(
+              (path) => pathname === path || pathname.startsWith(`${path}/`),
+            );
           return (
             <li key={href}>
               <Link

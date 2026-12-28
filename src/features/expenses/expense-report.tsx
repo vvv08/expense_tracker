@@ -13,6 +13,8 @@ type ExpenseReportProps = {
   report: Report;
   /** Where "Record a payment" goes; omitted when payments can't be recorded yet. */
   recordPaymentHref?: string;
+  /** Link for a category's Details page; the column is omitted without it. */
+  categoryHref?: (categoryId: string) => string;
 };
 
 function Section({
@@ -38,6 +40,7 @@ const headCell =
 export function ExpenseReport({
   report,
   recordPaymentHref,
+  categoryHref,
 }: ExpenseReportProps) {
   const payments = suggestPayments(
     report.participants.map((p) => ({
@@ -79,6 +82,11 @@ export function ExpenseReport({
                 </th>
                 <th className={headCell}>Shared</th>
                 <th className={headCell}>Incl. yours</th>
+                {categoryHref ? (
+                  <th className={headCell}>
+                    <span className="sr-only">Details</span>
+                  </th>
+                ) : null}
               </tr>
             }
             rows={report.categories.map((c) => (
@@ -86,6 +94,20 @@ export function ExpenseReport({
                 <td className="px-3 py-2">{c.name}</td>
                 <td className={cell}>{formatPaise(c.shared)}</td>
                 <td className={cell}>{formatPaise(c.withMine)}</td>
+                {categoryHref ? (
+                  <td className="px-2 py-1 text-right">
+                    <Link
+                      href={categoryHref(c.id)}
+                      aria-label={`Details for ${c.name}`}
+                      className={cn(
+                        buttonVariants({ variant: "outline" }),
+                        "h-11 px-3",
+                      )}
+                    >
+                      Details
+                    </Link>
+                  </td>
+                ) : null}
               </tr>
             ))}
           />
