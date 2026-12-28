@@ -208,9 +208,13 @@ test("categories, payment modes, three kinds of expense, report, settling up and
   await expect(
     c.getByRole("heading", { level: 1, name: "Food" }),
   ).toBeVisible();
-  await expect(main(c).getByText("₹450.00")).toBeVisible();
+  await expect(
+    main(c).getByText("₹450.00").filter({ visible: true }),
+  ).toBeVisible();
   const rowFor = (page: Page, description: string) =>
-    main(page).getByRole("listitem").filter({ hasText: description });
+    main(page)
+      .getByRole("listitem")
+      .filter({ hasText: description, visible: true });
   await expect(rowFor(c, "Dinner")).toContainText("Your share ₹100.00");
   await expect(rowFor(c, "Dinner")).toContainText(`Paid by ${alice.username}`);
   await expect(rowFor(c, "Taxi")).toContainText("Your share ₹100.00");
@@ -232,7 +236,9 @@ test("categories, payment modes, three kinds of expense, report, settling up and
     .getByRole("button", { name: "Delete expense" })
     .click();
   await expect(rowFor(c, "Souvenir")).toHaveCount(0);
-  await expect(main(c).getByText("₹450.00")).toHaveCount(0);
+  await expect(
+    main(c).getByText("₹450.00").filter({ visible: true }),
+  ).toHaveCount(0);
   await a.goto(`${tripUrl}/expense`);
 
   // Alice records that Carol paid her ₹200: everyone is settled and Carol is told.
